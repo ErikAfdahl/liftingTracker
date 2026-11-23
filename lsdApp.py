@@ -82,7 +82,7 @@ def check_ranges1(min, max):
 
     return True
 
-def parseRepRange(repRange, numSets):
+def check_rep_range(repRange, numSets):
     try:
         parts = [int(x.strip()) for x in str(repRange).split(",")]
 
@@ -230,7 +230,8 @@ def get_diff(data, program, exercise, set_num, current, max=0):
 
 # generate helper functions
 
-def generate_report(user_data, exercises, selected, last_entries, prev_entries, newPRs, highlight, highlight_per, heaviest, date_last, date_format, narrator):
+def generate_report(user_data, exercises, selected, last_entries, prev_entries, newPRs, highlight, highlight_per,
+                    heaviest, date_last, date_format, narrator):
     import random
 
     prd = newPRs
@@ -495,6 +496,21 @@ def generate_report(user_data, exercises, selected, last_entries, prev_entries, 
     # Closing
 
     return reports
+
+def generate_recommendation(max_rep_range: int, min_rep_range: int, last_weight: float, last_reps: int,
+                            last_one_rm: float, base: float, increment: float, imprv_coef: float) -> tuple:
+    if last_reps >= (max_rep_range * (1 + imprv_coef)):
+        return max(round(((last_one_rm / (1 + (min_rep_range / 30))) - last_weight) / increment)
+                     * increment + last_weight, base), min_rep_range
+    elif last_reps < (min_rep_range - 1 * (1 - imprv_coef)):
+        return max(round(((last_one_rm / (1 + (max_rep_range / 30))) - last_weight) / increment)
+                     * increment + last_weight, base), max_rep_range
+    elif last_reps >= max_rep_range:
+        return last_weight + increment, min_rep_range
+    elif last_reps < min_rep_range - 1:
+        return last_weight - increment, max_rep_range
+    else:
+        return last_weight, last_reps + 1
 
 def generate_weight_breakdown(weight, base):
     if base == 0:
@@ -954,24 +970,12 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, last_b
                     recommendations[key] = None
                     recommendations_breakdown[key] = None
                 else:
-                    if int(last["reps"]) >= int(maxRepRange[s - 1] * (1 + imprv_coef)):
-                        # if last reps are significantly more than max or significantly less than min
-                        rec_weights[key] = max(round((last["one_rm"] / (1 + (minRepRange[s - 1] / 30))) / ex["increment"]) * ex[
-                            "increment"], ex["base"])
-                        rec_reps[key] = int(minRepRange[s - 1])
-                    elif int(last["reps"]) < int((minRepRange[s - 1] - 1) * (1 - imprv_coef)):
-                        rec_weights[key] = max(round((last["one_rm"] / (1 + (maxRepRange[s - 1] / 30))) / ex["increment"]) * ex[
-                            "increment"], ex["base"])
-                        rec_reps[key] = int(maxRepRange[s - 1])
-                    elif int(last["reps"]) >= maxRepRange[s - 1]:  # if last reps are more than max
-                        rec_weights[key] = max(float(last["weight"]) + float(ex["increment"]), ex["base"])
-                        rec_reps[key] = int(minRepRange[s - 1])
-                    elif int(last["reps"]) < minRepRange[s - 1] - 1:  # if last reps are less than min
-                        rec_weights[key] = max(float(last["weight"]) - float(ex["increment"]), ex["base"])
-                        rec_reps[key] = int(maxRepRange[s - 1])
-                    else:  # if last reps are between max and min
-                        rec_weights[key] = max(float(last['weight']), ex["base"])
-                        rec_reps[key] = int(last['reps']) + 1
+                    generated_recommendation = generate_recommendation(int(maxRepRange[s - 1]), int(minRepRange[s - 1]),
+                                                                       float(last['weight']), int(last['reps']),
+                                                                       float(last["one_rm"]), ex["base"],
+                                                                       float(ex["increment"]), float(imprv_coef))
+                    rec_weights[key] = generated_recommendation[0]
+                    rec_reps[key] = generated_recommendation[1]
                     recommendations[key] = f"Recommended: {rec_weights[key]} lbs for {rec_reps[key]} {ex['unit']}s"
 
                     if rec_breakdown:
@@ -1620,8 +1624,8 @@ def manage():
                 new_base = float(new_base)
                 new_order = int(new_order)
 
-                new_min = parseRepRange(new_min, new_sets)
-                new_max = parseRepRange(new_max, new_sets)
+                new_min = check_rep_range(new_min, new_sets)
+                new_max = check_rep_range(new_max, new_sets)
 
                 if not check_ranges2(new_min, new_max):
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
@@ -1730,8 +1734,8 @@ def manage():
                 upd_base = float(upd_base)
                 upd_order = int(upd_order)
 
-                upd_min = parseRepRange(upd_min, upd_sets)
-                upd_max = parseRepRange(upd_max, upd_sets)
+                upd_min = check_rep_range(upd_min, upd_sets)
+                upd_max = check_rep_range(upd_max, upd_sets)
 
                 if not check_ranges2(upd_min, upd_max):
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
