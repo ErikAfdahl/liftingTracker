@@ -90,6 +90,8 @@
         {% if program_notes %}
             <span class="text-secondary small">{{ program_notes }}</span>
         {% endif %}
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="text-secondary small">Exercise {{ ex_index + 1 }} of {{ exercises | length }}</span>
         <div class="d-flex gap-1">
             {% for i in range(exercises | length) %}
