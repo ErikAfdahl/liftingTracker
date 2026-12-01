@@ -156,9 +156,9 @@
                 <form method="POST">
                     <input type="hidden" name="action" value="add_exercise">
                     <input type="hidden" name="selected_program" value="{{ selected_edit }}">
-                    <div class="row g-2 mb-2">
+                    <div class="row g-2 mb-1">
                         <p class="text-secondary">Basics</p>
-                        <div class="col-md-3">
+                        <div class="col-md-1">
                             <label class="form-label text-secondary small">Exercise Name</label>
                             <input type="text" name="new_exercise" class="form-control form-control-sm" value="Exercise" required>
                         </div>
@@ -179,7 +179,7 @@
                             <input type="number" name="new_order" class="form-control form-control-sm" value="{{ next_order }}" min="1" max="{{ max_order }}" required>
                         </div>
                     </div>
-                    <div class="row g-2 mb-2">
+                    <div class="row g-2 mb-1">
                         <p class="text-secondary">Advanced</p>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Increment</label>
@@ -206,19 +206,19 @@
                                 <option value="kilometer">Kilometer</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-1">
                             <label class="form-label text-secondary small">Notes (optional)</label>
                             <input type="text" name="new_notes" class="form-control form-control-sm">
                         </div>
                         {% if show_link == 1 %}
-                            <div class="col-md-3">
+                            <div class="col-md-1">
                                 <label class="form-label text-secondary small">Link (optional)</label>
                                 <input type="text" name="new_link" class="form-control form-control-sm">
                             </div>
                         {% endif %}
                     </div>
                     <div class="row g-2 align-items-end">
-                        <div class="col-md-2">
+                        <div class="col-md-1">
                             <button type="submit" class="btn btn-primary btn-sm w-100">Add Exercise</button>
                         </div>
                     </div>
@@ -275,9 +275,9 @@
                         <input type="hidden" name="action" value="save_exercise">
                         <input type="hidden" name="selected_program" value="{{ selected_edit }}">
                         <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
-                        <div class="row g-2 mb-2">
+                        <div class="row g-2 mb-1">
                             <p class="text-secondary">Basic</p>
-                            <div class="col-md-2">
+                            <div class="col-md-1">
                                 <label class="form-label text-secondary small">Exercise Name</label>
                                 <input type="text" name="upd_name" class="form-control form-control-sm" value="{{ ex.exercise_name }}" required>
                             </div>
@@ -298,7 +298,7 @@
                                 <input type="number" name="upd_order" class="form-control form-control-sm" value="{{ ex.exercise_order }}" min="1" max="{{ max_order }}" required>
                             </div>
                         </div>
-                        <div class="row g-2 mb-2">
+                        <div class="row g-2 mb-1">
                             <p class="text-secondary">Advanced</p>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Increment</label>
@@ -309,7 +309,7 @@
                                 <input type="number" name="upd_base" class="form-control form-control-sm" value="{{ ex.base }}" min="0" required>
                             </div>
                         </div>
-                        <div class="row g-2 mb-2">
+                        <div class="row g-2 mb-1">
                             <p class="text-secondary">Preferences</p>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Unit</label>
@@ -325,12 +325,12 @@
                                     <option value="kilometer" {% if ex.unit == "kilometer" %}selected{% endif %}>Kilometer</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-1">
                                 <label class="form-label text-secondary small">Notes</label>
                                 <input type="text" name="upd_notes" class="form-control form-control-sm" value="{{ ex.notes }}">
                             </div>
                             {% if show_link == 1 %}
-                                <div class="col-md-3">
+                                <div class="col-md-1">
                                     <label class="form-label text-secondary small">Link</label>
                                     <input type="text" name="upd_link" class="form-control form-control-sm" value="{{ ex.link }}">
                                 </div>
