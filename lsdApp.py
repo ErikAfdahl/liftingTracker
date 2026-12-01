@@ -1260,12 +1260,12 @@ def run():
     show_rep = user_settings["show_rep"]
     show_last = user_settings["show_last"]
     show_streak = user_settings["show_streak"]
-    show_weight_streak = user_settings["show_weight_streak"]
+    show_streak_weight = user_settings["show_streak_weight"]
     show_last_bd = user_settings["show_last_breakdown"]
     show_rec_bd = user_settings["show_rec_breakdown"]
     show_rec = user_settings["show_rec"]
 
-    print(f"rep {show_rep}, last {show_last}, streak {show_streak}, weight {show_weight_streak}, last bd {show_last_bd}, rec bd {show_rec_bd}, rec {show_rec}")
+    print(f"rep {show_rep}, last {show_last}, streak {show_streak}, weight {show_streak_weight}, last bd {show_last_bd}, rec bd {show_rec_bd}, rec {show_rec}")
 
     result = parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, improvement_coef)
 
@@ -1294,7 +1294,7 @@ def run():
                                              show_rep=show_rep,
                                              show_last=show_last,
                                              show_streak=show_streak,
-                                             show_weight_streak=show_weight_streak,
+                                             show_weight_streak=show_streak_weight,
                                              show_last_bd = show_last_bd,
                                              show_rec_bd = show_rec_bd,
                                              show_link=selected_prog["show_links"],
