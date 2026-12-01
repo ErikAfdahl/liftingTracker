@@ -75,15 +75,21 @@
     <a class="text-secondary small" data-bs-toggle="collapse" href="#legend">Legend ▾</a>
     <div class="collapse mt-2" id="legend">
         <div class="card card-body text-secondary small">
+            <p><strong>Basic</strong> — Things that are needed.</p>
             <p><strong>Exercise Name</strong> — What you want this exercise to be called.</p>
-            <p><strong>Number of Sets</strong> — How many sets for this exercise.</p>
-            <p><strong>Increment</strong> — How much weight goes up or down per adjustment (e.g. 5 for one dumbbell, 10 for a pair).</p>
-            <p><strong>Min / Max Reps</strong> — The rep range to aim for each set. To set different ranges per set,
+            <p><strong>Sets</strong> — How many sets for this exercise (required).</p>
+            <p><strong>Min / Max</strong> — The rep range to aim for each set. To set different ranges per set,
                 separate values with a comma — e.g. Min: <code>6,4</code> and Max: <code>8,6</code> means set 1 is 6–8
                 reps and set 2 is 4–6 reps. If you enter a single value it applies to all sets. Set both to the same
-                number to target a specific rep count, or both to 0 to disable rep recommendations.</p>
+                number to target a specific rep count, or both to 0 to disable rep recommendations (required).</p>
+            <p><strong>Order</strong> — Where this exercise appears in your program (required).</p>
+            <p><strong>Advanced</strong> — Best to leave these as is if you don't care or don't know what they do.</p>
+            <p><strong>Increment</strong> — How much weight goes up or down per adjustment (e.g. 5 for one dumbbell, 10 for a pair) (optional).</p>
+            <p><strong>Bar Weight</strong> — Weight of the bar (if the exercise does not use a bar, set to 0) (optional).</p>
+            <p><strong>Preferences</strong> — Customize the exercise.</p>
+            <p><strong>Unit</strong> — What is being counted (optional).</p>
             <p><strong>Notes</strong> — Any extra info for this exercise (optional).</p>
-            <p><strong>Order</strong> — Where this exercise appears in your program.</p>
+            <p><strong>Link</strong> — Link to outside demonstration video (only accessible if show link is on in the program) (optional).</p>
         </div>
     </div>
 </div>
@@ -151,6 +157,7 @@
                     <input type="hidden" name="action" value="add_exercise">
                     <input type="hidden" name="selected_program" value="{{ selected_edit }}">
                     <div class="row g-2 mb-2">
+                        <p class="text-secondary">Basics</p><br>
                         <div class="col-md-3">
                             <label class="form-label text-secondary small">Exercise Name</label>
                             <input type="text" name="new_exercise" class="form-control form-control-sm" value="Exercise" required>
@@ -161,20 +168,30 @@
                         </div>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Min</label>
-                            <input type="text" name="new_min" class="form-control form-control-sm" value="6" min="0">
+                            <input type="text" name="new_min" class="form-control form-control-sm" value="6" min="0" required>
                         </div>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Max</label>
-                            <input type="text" name="new_max" class="form-control form-control-sm" value="8" min="0">
+                            <input type="text" name="new_max" class="form-control form-control-sm" value="8" min="0" required>
                         </div>
+                        <div class="col-md-1">
+                            <label class="form-label text-secondary small">Order</label>
+                            <input type="number" name="new_order" class="form-control form-control-sm" value="{{ next_order }}" min="1" max="{{ max_order }}" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <p class="text-secondary">Advanced</p><br>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Increment</label>
-                            <input type="number" name="new_inc" class="form-control form-control-sm" value="5.0" min="0">
+                            <input type="number" name="new_inc" class="form-control form-control-sm" value="5.0" min="0" required>
                         </div>
                         <div class="col-md-1">
-                            <label class="form-label text-secondary small">Base</label>
-                            <input type="number" name="new_base" class="form-control form-control-sm" value="0" min="0">
+                            <label class="form-label text-secondary small">Bar Weight</label>
+                            <input type="number" name="new_base" class="form-control form-control-sm" value="0" min="0" required>
                         </div>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <p class="text-secondary">Preferences</p><br>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Unit</label>
                             <select name="new_unit" class="form-select form-select-sm">
@@ -189,12 +206,6 @@
                                 <option value="kilometer">Kilometer</option>
                             </select>
                         </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Order</label>
-                            <input type="number" name="new_order" class="form-control form-control-sm" value="{{ next_order }}" min="1" max="{{ max_order }}">
-                        </div>
-                    </div>
-                    <div class="row g-2 align-items-end">
                         <div class="col-md-3">
                             <label class="form-label text-secondary small">Notes (optional)</label>
                             <input type="text" name="new_notes" class="form-control form-control-sm">
@@ -205,6 +216,7 @@
                                 <input type="text" name="new_link" class="form-control form-control-sm">
                             </div>
                         {% endif %}
+                        <br>
                         <div class="col-md-2">
                             <button type="submit" class="btn btn-primary btn-sm w-100">Add Exercise</button>
                         </div>
@@ -263,30 +275,41 @@
                         <input type="hidden" name="selected_program" value="{{ selected_edit }}">
                         <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                         <div class="row g-2 mb-2">
+                            <p class="text-secondary">Basic</p><br>
                             <div class="col-md-2">
                                 <label class="form-label text-secondary small">Exercise Name</label>
-                                <input type="text" name="upd_name" class="form-control form-control-sm" value="{{ ex.exercise_name }}">
+                                <input type="text" name="upd_name" class="form-control form-control-sm" value="{{ ex.exercise_name }}" required>
                             </div>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Sets</label>
-                                <input type="number" name="upd_sets" class="form-control form-control-sm" value="{{ ex.num_sets }}" min="1">
+                                <input type="number" name="upd_sets" class="form-control form-control-sm" value="{{ ex.num_sets }}" min="1" required>
                             </div>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Min {{ ex.unit }}s</label>
-                                <input type="text" name="upd_min" class="form-control form-control-sm" value="{{ ex.min_reps }}" min="0">
+                                <input type="text" name="upd_min" class="form-control form-control-sm" value="{{ ex.min_reps }}" min="0" required>
                             </div>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Max {{ ex.unit }}s</label>
-                                <input type="text" name="upd_max" class="form-control form-control-sm" value="{{ ex.max_reps }}" min="0">
+                                <input type="text" name="upd_max" class="form-control form-control-sm" value="{{ ex.max_reps }}" min="0" required>
                             </div>
                             <div class="col-md-1">
+                                <label class="form-label text-secondary small">Order</label>
+                                <input type="number" name="upd_order" class="form-control form-control-sm" value="{{ ex.exercise_order }}" min="1" max="{{ max_order }}" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <p class="text-secondary">Advanced</p><br>
+                            <div class="col-md-1">
                                 <label class="form-label text-secondary small">Increment</label>
-                                <input type="number" name="upd_inc" class="form-control form-control-sm" value="{{ ex.increment }}" min="0">
+                                <input type="number" name="upd_inc" class="form-control form-control-sm" value="{{ ex.increment }}" min="0" required>
                             </div>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Base</label>
-                                <input type="number" name="upd_base" class="form-control form-control-sm" value="{{ ex.base }}" min="0">
+                                <input type="number" name="upd_base" class="form-control form-control-sm" value="{{ ex.base }}" min="0" required>
                             </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <p class="text-secondary">Preferences</p><br>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Unit</label>
                                 <select name="upd_unit" class="form-select form-select-sm">
@@ -301,20 +324,17 @@
                                     <option value="kilometer" {% if ex.unit == "kilometer" %}selected{% endif %}>Kilometer</option>
                                 </select>
                             </div>
-                            <div class="col-md-1">
-                                <label class="form-label text-secondary small">Order</label>
-                                <input type="number" name="upd_order" class="form-control form-control-sm" value="{{ ex.exercise_order }}" min="1" max="{{ max_order }}">
-                            </div>
                             <div class="col-md-3">
                                 <label class="form-label text-secondary small">Notes</label>
                                 <input type="text" name="upd_notes" class="form-control form-control-sm" value="{{ ex.notes }}">
                             </div>
                             {% if show_link == 1 %}
                                 <div class="col-md-3">
-                                    <label class="form-label text-secondary small">Link (optional)</label>
+                                    <label class="form-label text-secondary small">Link</label>
                                     <input type="text" name="upd_link" class="form-control form-control-sm" value="{{ ex.link }}">
                                 </div>
                             {% endif %}
+                            <br>
                         </div>
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
