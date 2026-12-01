@@ -890,7 +890,7 @@ class WorkoutAnalysis:
     prev_entries: dict
     log_all_toggle: dict
 
-def parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, imprv_coef=0.25, last_breakdown=False, rec_breakdown=False):
+def parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, imprv_coef=0.25):
     rep_ranges = {}
     last_entries = {}
     last_entries_breakdown = {}
@@ -935,10 +935,7 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, date_f
                     else:
                         log_all_toggle[key] = True
 
-                if last_breakdown:
-                    last_entries_breakdown[key] = "Last Load: " + generate_weight_breakdown(last["weight"], ex["base"])
-                else:
-                    last_entries_breakdown[key] = None
+                last_entries_breakdown[key] = "Last Load: " + generate_weight_breakdown(last["weight"], ex["base"])
 
                 if last["diff"] > 0:
                     streak_1rm = 1
@@ -978,10 +975,7 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, date_f
                     rec_reps[key] = generated_recommendation[1]
                     recommendations[key] = f"Recommended: {rec_weights[key]} lbs for {rec_reps[key]} {ex['unit']}s"
 
-                    if rec_breakdown:
-                        recommendations_breakdown[key] = "Rec Load: " + generate_weight_breakdown(rec_weights[key], ex['base'])
-                    else:
-                        recommendations_breakdown[key] = None
+                    recommendations_breakdown[key] = "Rec Load: " + generate_weight_breakdown(rec_weights[key], ex['base'])
 
     prev_entries = {}
     for ex in exercises:
@@ -1012,6 +1006,10 @@ def run():
     today = now.strftime("%Y-%m-%d")
 
     user_id = int(session["user_id"])
+    all_users = getAllUsers()
+    user_settings = [user for user in all_users if user["user_id"] == user_id][0]
+    date_format = user_settings["date_format"]
+
     ex_data = getAllExercises()
     user_ex = [row for row in ex_data if str(row["user_id"]) == str(user_id)]
     program_data = getAllPrograms()
@@ -1082,7 +1080,6 @@ def run():
 
     if request.method == "POST" and request.form.get("action") == "log_set":
         set_num = int(request.form.get(f"set_num"))
-        date_format = session.get('settings', {}).get('date_format', 1)
         workout_date = (request.form.get(f"workout_date_{set_num}") or "").replace(" ", "")
         weight = (request.form.get(f"weight_{set_num}") or "").replace(" ", "")
         reps = (request.form.get(f"reps_{set_num}") or "").replace(" ", "")
@@ -1145,7 +1142,7 @@ def run():
                 key=lambda x: int(x["exercise_order"])
             )
 
-            quick_index = session.get("settings", {}).get("quick_indexing", 1)
+            quick_index = user_settings["quick_indexing"]
             match = next((e for e in exercises if e["exercise_name"] == exercise_name), None)
             if quick_index == 1:
                 if match:
@@ -1160,7 +1157,6 @@ def run():
                 else:
                     ex_index = 0
     elif request.method == "POST" and request.form.get("action") == "log_all_sets":
-        date_format = session.get('settings', {}).get('date_format', 1)
         exercise_name = request.form.get("exercise_name")
         selected = request.form.get("selected_program")
         exercise = next((i for i in exercises if i["exercise_name"] == exercise_name), None)
@@ -1257,28 +1253,21 @@ def run():
                         ex_index = 0
 
     ex_index = max(0, min(ex_index, len(exercises) - 1))
-    log_all_preference = session.get("settings", {}).get("log_all_preference", 2)
-    rec_breakdown_preference = session.get("settings", {}).get("show_rec_breakdown", 2)
-    last_breakdown_preference = session.get("settings", {}).get("show_last_breakdown", 2)
+    log_all_preference = user_settings["log_all_preference"]
+    improvement_coef = user_settings["improvement_coef"]
 
     # show preferences
-
-    all_users = getAllUsers()
-    user_settings = [user for user in all_users if user["user_id"] == user_id][0]
-    print(user_settings)
-
-    show_rep = session.get("settings", {}).get("show_rep", 1)
-    show_last = session.get("settings", {}).get("show_last", 1)
-    show_streak = session.get("settings", {}).get("show_streak", 1)
-    show_weight_streak = session.get("settings", {}).get("show_streak_weight", 1)
-    show_last_bd = session.get("settings", {}).get("show_last_breakdown", 0)
-    show_rec_bd = session.get("settings", {}).get("show_rec_breakdown", 0)
-    show_rec = session.get("settings", {}).get("show_rec", 1)
+    show_rep = user_settings["show_rep"]
+    show_last = user_settings["show_last"]
+    show_streak = user_settings["show_streak"]
+    show_weight_streak = user_settings["show_weight_streak"]
+    show_last_bd = user_settings["show_last_breakdown"]
+    show_rec_bd = user_settings["show_rec_breakdown"]
+    show_rec = user_settings["show_rec"]
 
     print(f"rep {show_rep}, last {show_last}, streak {show_streak}, weight {show_weight_streak}, last bd {show_last_bd}, rec bd {show_rec_bd}, rec {show_rec}")
 
-    result = parse_logs(user_data, exercises, selected, today, log_all_preference, session.get("settings", {}).get("date_format", 1), session.get('settings', {}).get('improvement_coef', 0.25),
-                        last_breakdown_preference, rec_breakdown_preference)
+    result = parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, improvement_coef)
 
     formated_date = iso_to_display(today, session.get('settings', {}).get('date_format', 1))
     response = make_response(render_template("run.html",
@@ -1310,12 +1299,10 @@ def run():
                                              show_rec_bd = show_rec_bd,
                                              show_link=selected_prog["show_links"],
                                              show_rec=show_rec,
-                                             weight_autofill=session.get("settings", {}).get("weight_autofill", 1),
-                                             reps_autofill=session.get("settings", {}).get("reps_autofill", 1),
-                                             weight_autofill_absent=session.get("settings", {}).get(
-                                                 "weight_autofill_absent", 1),
-                                             reps_autofill_absent=session.get("settings", {}).get(
-                                                 "reps_autofill_absent", 1)
+                                             weight_autofill=user_settings["weight_autofill"],
+                                             reps_autofill=user_settings["reps_autofill"],
+                                             weight_autofill_absent=user_settings["weight_autofill_absent"],
+                                             reps_autofill_absent=user_settings["reps_autofill_absent"]
                                              ))
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     response.headers["Pragma"] = "no-cache"
