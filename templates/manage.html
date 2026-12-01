@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 
-<h2 class="fw-bold mb-4">Manage Programs</h2>
+<h2 class="fw-bold mb-3">Manage Programs</h2>
 {% if success_message %}
     <div class="alert alert-success alert-dismissible fade show">
         {{ success_message }}
@@ -16,7 +16,7 @@
 {% endif %}
 
 <!-- Create New Program -->
-<div class="card mb-4">
+<div class="card mb-3">
     <div class="card-header">
         <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#createProgram">+ Create New Program</a>
     </div>
@@ -48,7 +48,7 @@
 {% else %}
 
     <!-- Program selector -->
-    <form method="GET" action="/manage" class="mb-4">
+    <form method="GET" action="/manage" class="mb-3">
         <div class="row align-items-end g-2">
             <div class="col-md-4">
                 <label class="form-label text-secondary">Select Program to Edit</label>
@@ -104,7 +104,7 @@
 </div>
 
 <!-- Edit Program -->
-<div class="card mb-4">
+<div class="card mb-3">
     <div class="card-header">
         <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#editProgram">+ Edit Program</a>
     </div>
@@ -147,7 +147,7 @@
 
     <!-- Add Exercise -->
 {% if max_exercises + 1 > max_order %}
-    <div class="card mb-4">
+    <div class="card mb-3">
         <div class="card-header">
             <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#addExercise">+ Add Exercise</a>
         </div>
