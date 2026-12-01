@@ -1476,10 +1476,12 @@ def manage():
         show_link = int(selected_prog["show_links"])
         active = int(selected_prog["active"])
         code = selected_prog["code"]
+        prog_notes = selected_prog["notes"]
     else:
         show_link = 1
         active = 1
         code = None
+        prog_notes = None
 
     action = request.form.get("action")
 
@@ -1806,6 +1808,7 @@ def manage():
                            max_order=max_order,
                            show_link=show_link,
                            code=code,
+                           prog_notes=prog_notes,
                            active=active,
                            max_exercises=max_exercises,
                            log_cap_warning=log_cap_warning,
