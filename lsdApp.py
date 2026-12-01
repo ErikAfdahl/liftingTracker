@@ -1269,7 +1269,7 @@ def run():
 
     result = parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, improvement_coef)
 
-    formated_date = iso_to_display(today, session.get('settings', {}).get('date_format', 1))
+    formated_date = iso_to_display(today, date_format)
     response = make_response(render_template("run.html",
                                              my_programs=my_programs, # program data (data)
                                              selected=selected, # selected exercise (string)

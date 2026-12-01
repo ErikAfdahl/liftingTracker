@@ -130,7 +130,7 @@
                     </div>
 
 
-                    {% if show_rep %}
+                    {% if show_rep and rr %}
                         <small class="text-secondary fst-italic">{{ rr }}</small><br>
                     {% endif %}
 
@@ -143,19 +143,19 @@
                                 ({{ last.date }})
                             </small><br>
                         {% endif %}
-                        {% if show_last_bd == 1 %}
+                        {% if show_last_bd == 1 and last_bd %}
                             <small class="text-secondary fst-italic">{{ last_bd }}</small><br>
                         {% endif %}
-                        {% if show_streak == 1 %}
+                        {% if show_streak == 1 and one_rm_streak %}
                             <small class="text-secondary fst-italic">{{ one_rm_streak }}</small><br>
                         {% endif %}
-                        {% if show_weight_streak == 1 %}
+                        {% if show_weight_streak == 1 and weight_streak %}
                             <small class="text-secondary fst-italic">{{ weight_streak }}</small><br>
                         {% endif %}
-                        {% if show_rec == 1 %}
+                        {% if show_rec == 1 and rec %}
                             <small class="text-secondary fst-italic">{{ rec }}</small><br>
                         {% endif %}
-                        {% if show_rec_bd == 1 %}
+                        {% if show_rec_bd == 1 and rec_bd %}
                             <small class="text-secondary fst-italic">{{ rec_bd }}</small>
                         {% endif %}
                     {% else %}
