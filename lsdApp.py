@@ -1011,17 +1011,18 @@ def run():
     now = datetime.now(timezone)
     today = now.strftime("%Y-%m-%d")
 
+    user_id = int(session["user_id"])
     ex_data = getAllExercises()
-    user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
+    user_ex = [row for row in ex_data if str(row["user_id"]) == str(user_id)]
     program_data = getAllPrograms()
     user_programs = sorted(
-        [row for row in program_data if str(row["user_id"]) == str(session["user_id"])],
+        [row for row in program_data if str(row["user_id"]) == str(user_id)],
         key=lambda x: int(x["id"])
     )
     my_programs = [row["program_name"] for row in user_programs]
     # print(program_data)
 
-    user_data = getUserLogs(session["user_id"])
+    user_data = getUserLogs(user_id)
     log_cap_warning = len(user_data) >= 1000
 
     if not my_programs:
@@ -1111,7 +1112,7 @@ def run():
             diff_weight = get_diff(user_data, selected, exercise_name, set_num, weight, 1)
 
             appendLog({
-                "user_id": int(session["user_id"]),
+                "user_id": user_id,
                 "program_name": selected,
                 "status": 1,
                 "date": display_to_iso(workout_date, date_format),
@@ -1125,7 +1126,7 @@ def run():
                 "diff_weight": diff_weight
             })
 
-            user_data = getUserLogs(session["user_id"])
+            user_data = getUserLogs(user_id)
 
             narrator = session.get("settings", {}).get("narrator", "default")
             if narrator == "mommy":
@@ -1211,7 +1212,7 @@ def run():
 
 
                     appendLog({
-                        "user_id": int(session["user_id"]),
+                        "user_id": user_id,
                         "program_name": selected,
                         "status": 1,
                         "date": display_to_iso(workout_date, date_format),
@@ -1227,7 +1228,7 @@ def run():
 
                     count += 1
 
-                    user_data = getUserLogs(session["user_id"])
+                    user_data = getUserLogs(user_id)
 
             if not error_message:
                 if count > 1:
@@ -1262,6 +1263,11 @@ def run():
 
     # show preferences
 
+    all_users = getAllUsers()
+    user_settings = [user for user in all_users if user["user_id"] == user_id][0]
+    print(user_settings)
+
+    show_rep = session.get("settings", {}).get("show_rep", 1)
     show_last = session.get("settings", {}).get("show_last", 1)
     show_streak = session.get("settings", {}).get("show_streak", 1)
     show_weight_streak = session.get("settings", {}).get("show_streak_weight", 1)
@@ -1269,7 +1275,7 @@ def run():
     show_rec_bd = session.get("settings", {}).get("show_rec_breakdown", 0)
     show_rec = session.get("settings", {}).get("show_rec", 1)
 
-    print(f"last {show_last}, streak {show_streak}, weight {show_weight_streak}, last bd {show_last_bd}, rec {show_rec_bd}, rec {show_rec}")
+    print(f"rep {show_rep}, last {show_last}, streak {show_streak}, weight {show_weight_streak}, last bd {show_last_bd}, rec bd {show_rec_bd}, rec {show_rec}")
 
     result = parse_logs(user_data, exercises, selected, today, log_all_preference, session.get("settings", {}).get("date_format", 1), session.get('settings', {}).get('improvement_coef', 0.25),
                         last_breakdown_preference, rec_breakdown_preference)
@@ -1296,6 +1302,7 @@ def run():
                                              log_cap_warning=log_cap_warning,
                                              error_message=error_message,
                                              success_message=success_message,
+                                             show_rep=show_rep,
                                              show_last=show_last,
                                              show_streak=show_streak,
                                              show_weight_streak=show_weight_streak,
