@@ -502,7 +502,7 @@ def generate_recommendation(max_rep_range: int, min_rep_range: int, last_weight:
     if last_reps >= (max_rep_range * (1 + imprv_coef)):
         return max(round(((last_one_rm / (1 + (min_rep_range / 30))) - last_weight) / increment)
                      * increment + last_weight, base), min_rep_range
-    elif last_reps < (min_rep_range - 1 * (1 - imprv_coef)):
+    elif last_reps < ((min_rep_range - 1) * (1 - imprv_coef)):
         return max(round(((last_one_rm / (1 + (max_rep_range / 30))) - last_weight) / increment)
                      * increment + last_weight, base), max_rep_range
     elif last_reps >= max_rep_range:
