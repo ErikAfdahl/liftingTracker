@@ -111,6 +111,8 @@
                 {% set last = last_entries.get(key) %}
                 {% set rec = recommendations.get(key) %}
                 {% set absolute_last = prev_entries.get(ex.exercise_name) %}
+                {% set one_rm_streak = streaks_1rm.get(key) %}
+                {% set weight_streak = streaks_weight.get(key) %}
                 {% set last_bd = last_entries_breakdown.get(key) %}
                 {% set rec_bd = recommendations_breakdown.get(key) %}
 
@@ -140,19 +142,19 @@
                                 ({{ last.date }})
                             </small><br>
                         {% endif %}
-                        {% if last_bd %}
+                        {% if show_last_bd == 1 %}
                             <small class="text-secondary fst-italic">{{ last_bd }}</small><br>
                         {% endif %}
-                        {% if streaks_1rm.get(key) %}
-                            <small class="text-secondary fst-italic">{{ streaks_1rm.get(key) }}</small><br>
+                        {% if show_streak == 1 %}
+                            <small class="text-secondary fst-italic">{{ one_rm_streak }}</small><br>
                         {% endif %}
-                        {% if streaks_weight.get(key) %}
-                            <small class="text-secondary fst-italic">{{ streaks_weight.get(key) }}</small><br>
+                        {% if show_weight_streak == 1 %}
+                            <small class="text-secondary fst-italic">{{ weight_streak }}</small><br>
                         {% endif %}
-                        {% if show_rec %}
+                        {% if show_rec == 1 %}
                             <small class="text-secondary fst-italic">{{ rec }}</small><br>
                         {% endif %}
-                        {% if rec_bd %}
+                        {% if show_rec_bd == 1 %}
                             <small class="text-secondary fst-italic">{{ rec_bd }}</small>
                         {% endif %}
                     {% else %}

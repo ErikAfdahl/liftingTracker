@@ -890,7 +890,7 @@ class WorkoutAnalysis:
     prev_entries: dict
     log_all_toggle: dict
 
-def parse_logs(user_data, exercises, selected, today, log_all_preference, last_breakdown=False, rec_breakdown=False):
+def parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, imprv_coef=0.25, last_breakdown=False, rec_breakdown=False):
     rep_ranges = {}
     last_entries = {}
     last_entries_breakdown = {}
@@ -908,7 +908,7 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, last_b
 
         for s in range(1, int(ex["num_sets"]) + 1):
             key = f"{ex['exercise_name']}_{s}"
-            date_format = session.get("settings", {}).get("date_format", 1)
+            # date_format = session.get("settings", {}).get("date_format", 1)
             last_entries[key] = get_last_entry(user_data, selected, ex["exercise_name"], s)
             if last_entries[key]:
                 last_entries[key]["date"] = iso_to_display(last_entries[key]["date"], date_format)
@@ -950,7 +950,7 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, last_b
                 occur_1rm = get_occurrences(user_data, selected, ex["exercise_name"], s, streak_1rm)
                 occur_weight = get_occurrences(user_data, selected, ex["exercise_name"], s, 2)
 
-                if occur_1rm and (session.get("settings", {}).get("show_streak", 1) == 1):
+                if occur_1rm:
                     streak_1rm_message = f"1RM Streak: {occur_1rm} session "
                     if streak_1rm == -1:
                         streak_1rm_message += f"regression streak."
@@ -960,11 +960,11 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, last_b
                         streak_1rm_message += f"improvement streak."
                     streaks_1rm[key] = streak_1rm_message
 
-                if occur_weight and (session.get("settings", {}).get("show_streak_weight", 1) == 1):
+                if occur_weight:
                     streaks_weight[
                         key] = f"Weight Streak: {last_entries[key]['weight']} lbs for {occur_weight} {'sessions' if occur_weight != 1 else 'session'}."
 
-                imprv_coef = session.get('settings', {}).get('improvement_coef', 0.25)
+                # imprv_coef = session.get('settings', {}).get('improvement_coef', 0.25)
 
                 if maxRepRange[s - 1] == 0:
                     recommendations[key] = None
@@ -1261,7 +1261,8 @@ def run():
     last_breakdown_preference = session.get("settings", {}).get("show_last_breakdown", 2)
     show_rec = session.get("settings", {}).get("show_rec", 2)
 
-    result = parse_logs(user_data, exercises, selected, today, log_all_preference, last_breakdown_preference, rec_breakdown_preference)
+    result = parse_logs(user_data, exercises, selected, today, log_all_preference, session.get("settings", {}).get("date_format", 1), session.get('settings', {}).get('improvement_coef', 0.25),
+                        last_breakdown_preference, rec_breakdown_preference)
 
     formated_date = iso_to_display(today, session.get('settings', {}).get('date_format', 1))
     response = make_response(render_template("run.html",
@@ -1286,6 +1287,10 @@ def run():
                                              error_message=error_message,
                                              success_message=success_message,
                                              show_last=session.get("settings", {}).get("show_last", 1),
+                                             show_streak=session.get("settings", {}).get("show_streak", 1),
+                                             show_weight_streak=session.get("settings", {}).get("show_streak_weight", 1),
+                                             show_last_bd = session.get("settings", {}).get("show_last_breakdown", 2),
+                                             show_rec_bd = session.get("settings", {}).get("show_rec_breakdown", 2),
                                              show_link=selected_prog["show_links"],
                                              show_rec=show_rec,
                                              weight_autofill=session.get("settings", {}).get("weight_autofill", 1),
