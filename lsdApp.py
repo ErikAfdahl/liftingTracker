@@ -1259,7 +1259,17 @@ def run():
     log_all_preference = session.get("settings", {}).get("log_all_preference", 2)
     rec_breakdown_preference = session.get("settings", {}).get("show_rec_breakdown", 2)
     last_breakdown_preference = session.get("settings", {}).get("show_last_breakdown", 2)
-    show_rec = session.get("settings", {}).get("show_rec", 2)
+
+    # show preferences
+
+    show_last = session.get("settings", {}).get("show_last", 1)
+    show_streak = session.get("settings", {}).get("show_streak", 1)
+    show_weight_streak = session.get("settings", {}).get("show_streak_weight", 1)
+    show_last_bd = session.get("settings", {}).get("show_last_breakdown", 0)
+    show_rec_bd = session.get("settings", {}).get("show_rec_breakdown", 0)
+    show_rec = session.get("settings", {}).get("show_rec", 1)
+
+    print(f"last {show_last}, streak {show_streak}, weight {show_weight_streak}, last bd {show_last_bd}, rec {show_rec_bd}, rec {show_rec}")
 
     result = parse_logs(user_data, exercises, selected, today, log_all_preference, session.get("settings", {}).get("date_format", 1), session.get('settings', {}).get('improvement_coef', 0.25),
                         last_breakdown_preference, rec_breakdown_preference)
@@ -1286,11 +1296,11 @@ def run():
                                              log_cap_warning=log_cap_warning,
                                              error_message=error_message,
                                              success_message=success_message,
-                                             show_last=session.get("settings", {}).get("show_last", 1),
-                                             show_streak=session.get("settings", {}).get("show_streak", 1),
-                                             show_weight_streak=session.get("settings", {}).get("show_streak_weight", 1),
-                                             show_last_bd = session.get("settings", {}).get("show_last_breakdown", 2),
-                                             show_rec_bd = session.get("settings", {}).get("show_rec_breakdown", 2),
+                                             show_last=show_last,
+                                             show_streak=show_streak,
+                                             show_weight_streak=show_weight_streak,
+                                             show_last_bd = show_last_bd,
+                                             show_rec_bd = show_rec_bd,
                                              show_link=selected_prog["show_links"],
                                              show_rec=show_rec,
                                              weight_autofill=session.get("settings", {}).get("weight_autofill", 1),
