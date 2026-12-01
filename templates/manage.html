@@ -157,7 +157,7 @@
                     <input type="hidden" name="action" value="add_exercise">
                     <input type="hidden" name="selected_program" value="{{ selected_edit }}">
                     <div class="row g-2 mb-2">
-                        <p class="text-secondary">Basics</p><br>
+                        <p class="text-secondary">Basics</p>
                         <div class="col-md-3">
                             <label class="form-label text-secondary small">Exercise Name</label>
                             <input type="text" name="new_exercise" class="form-control form-control-sm" value="Exercise" required>
@@ -180,7 +180,7 @@
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
-                        <p class="text-secondary">Advanced</p><br>
+                        <p class="text-secondary">Advanced</p>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Increment</label>
                             <input type="number" name="new_inc" class="form-control form-control-sm" value="5.0" min="0" required>
@@ -191,7 +191,7 @@
                         </div>
                     </div>
                     <div class="row g-2 align-items-end">
-                        <p class="text-secondary">Preferences</p><br>
+                        <p class="text-secondary">Preferences</p>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Unit</label>
                             <select name="new_unit" class="form-select form-select-sm">
@@ -216,7 +216,8 @@
                                 <input type="text" name="new_link" class="form-control form-control-sm">
                             </div>
                         {% endif %}
-                        <br>
+                    </div>
+                    <div class="row g-2 align-items-end">
                         <div class="col-md-2">
                             <button type="submit" class="btn btn-primary btn-sm w-100">Add Exercise</button>
                         </div>
@@ -275,7 +276,7 @@
                         <input type="hidden" name="selected_program" value="{{ selected_edit }}">
                         <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                         <div class="row g-2 mb-2">
-                            <p class="text-secondary">Basic</p><br>
+                            <p class="text-secondary">Basic</p>
                             <div class="col-md-2">
                                 <label class="form-label text-secondary small">Exercise Name</label>
                                 <input type="text" name="upd_name" class="form-control form-control-sm" value="{{ ex.exercise_name }}" required>
@@ -298,7 +299,7 @@
                             </div>
                         </div>
                         <div class="row g-2 mb-2">
-                            <p class="text-secondary">Advanced</p><br>
+                            <p class="text-secondary">Advanced</p>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Increment</label>
                                 <input type="number" name="upd_inc" class="form-control form-control-sm" value="{{ ex.increment }}" min="0" required>
@@ -309,7 +310,7 @@
                             </div>
                         </div>
                         <div class="row g-2 mb-2">
-                            <p class="text-secondary">Preferences</p><br>
+                            <p class="text-secondary">Preferences</p>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Unit</label>
                                 <select name="upd_unit" class="form-select form-select-sm">
@@ -334,7 +335,6 @@
                                     <input type="text" name="upd_link" class="form-control form-control-sm" value="{{ ex.link }}">
                                 </div>
                             {% endif %}
-                            <br>
                         </div>
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>

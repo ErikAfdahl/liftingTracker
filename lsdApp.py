@@ -1299,6 +1299,7 @@ def run():
                                              show_rec_bd = show_rec_bd,
                                              show_link=selected_prog["show_links"],
                                              show_rec=show_rec,
+                                             program_notes=selected_prog["notes"],
                                              weight_autofill=user_settings["weight_autofill"],
                                              reps_autofill=user_settings["reps_autofill"],
                                              weight_autofill_absent=user_settings["weight_autofill_absent"],
