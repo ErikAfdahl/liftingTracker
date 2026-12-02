@@ -190,7 +190,7 @@
                             <input type="number" name="new_base" class="form-control form-control-sm" value="0" min="0" required>
                         </div>
                         <div class="col-md-1">
-                            <label class="form-label text-secondary small">Progress Formula</label>
+                            <label class="form-label text-secondary small">Effort Metric</label>
                             <select name="new_formula" class="form-select form-select-sm">
                                 <option value=0>Epley</option>
                                 <option value=1>Brzycki</option>
@@ -320,7 +320,7 @@
                                 <input type="number" name="upd_base" class="form-control form-control-sm" value="{{ ex.base }}" min="0" required>
                             </div>
                             <div class="col-md-1">
-                                <label class="form-label text-secondary small">Progress Formula</label>
+                                <label class="form-label text-secondary small">Effort Metric</label>
                                 <select name="upd_formula" class="form-select form-select-sm">
                                     {% for value, name in [(0, "Epley"), (1, "Brzycki"), (2, "Lombardi"),
                                                            (3, "O'Conner"), (4, "Mayhew"), (5, "Volume")] %}

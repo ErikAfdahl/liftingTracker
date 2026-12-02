@@ -977,7 +977,7 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, date_f
                 occur_weight = get_occurrences(user_data, selected, ex["exercise_name"], s, 2)
 
                 if occur_1rm:
-                    streak_1rm_message = f"1RM Streak: {occur_1rm} session "
+                    streak_1rm_message = f"Effort Metric Streak: {occur_1rm} session "
                     if streak_1rm == -1:
                         streak_1rm_message += f"regression streak."
                     elif streak_1rm == 0:
@@ -1159,15 +1159,15 @@ def run():
 
             narrator = session.get("settings", {}).get("narrator", "default")
             if narrator == "mommy":
-                success_message = f"Good job sweetie! Set {set_num} logged — 1RM: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
+                success_message = f"Good job sweetie! Set {set_num} logged — Effort Metric: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
             elif narrator == "hard":
-                success_message = f"Alright I wrote that down, but don't get your hopes up. Set {set_num} logged — 1RM: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
+                success_message = f"Alright I wrote that down, but don't get your hopes up. Set {set_num} logged — Effort Metric: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
             elif narrator == "goth":
-                success_message = f"You like this, don't you baby? Set {set_num} logged — 1RM: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
+                success_message = f"You like this, don't you baby? Set {set_num} logged — Effort Metric: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
             elif narrator == "mort":
-                success_message = f"Yay! I love you King King Julien. Set {set_num} logged — 1RM: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
+                success_message = f"Yay! I love you King King Julien. Set {set_num} logged — Effort Metric: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
             else:
-                success_message = f"Logged {exercise_name} Set {set_num} — 1RM: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
+                success_message = f"Logged {exercise_name} Set {set_num} — Effort Metric: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
 
             quick_index = user_settings["quick_indexing"]
 

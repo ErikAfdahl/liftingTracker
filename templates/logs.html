@@ -65,7 +65,7 @@
             <div class="col-6 col-md-3">
                 <div class="card text-center">
                     <div class="card-body">
-                        <div class="text-secondary small">Best 1RM</div>
+                        <div class="text-secondary small">Best Effort Metric</div>
                         <div class="fw-bold fs-4">{{ stats.best_1rm }}</div>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
             <div class="col-6 col-md-3">
                 <div class="card text-center">
                     <div class="card-body">
-                        <div class="text-secondary small">Avg 1RM</div>
+                        <div class="text-secondary small">Avg Effort Metric</div>
                         <div class="fw-bold fs-4">{{ stats.avg_1rm }}</div>
                     </div>
                 </div>
@@ -134,10 +134,10 @@
                     <div class="d-flex align-items-center gap-2">
                         <label class="small text-secondary text-nowrap mb-0">Base Metric:</label>
                         <select id="chartMetric" class="form-select form-select-sm w-auto">
-                            <option value="1rm">Estimated 1RM</option>
+                            <option value="1rm">Estimated Effort Metric</option>
                             <option value="weight">Weight</option>
                             <option value="reps">Reps</option>
-                            <option value="diff">Diff in 1RM</option>
+                            <option value="diff">Diff in Effort Metric</option>
                             <option value="diff_weight">Diff in Weight</option>
                         </select>
                     </div>
@@ -161,7 +161,7 @@
                     <div class="col-sm-2">
                         <label class="text-secondary small d-block mb-1">Metric</label>
                         <select id="compMetric" class="form-select form-select-sm">
-                            <option value="1rm">1RM</option>
+                            <option value="1rm">Effort Metric</option>
                             <option value="weight">Weight</option>
                             <option value="reps">Reps</option>
                         </select>
@@ -202,7 +202,7 @@
                 data: {
                     labels: Array.from(new Set(rawData.map(r => r.date))).sort(), // ISO sorts correctly as plain strings
                     datasets: [{
-                        label: "Base Line: Estimated 1RM",
+                        label: "Base Line: Estimated Effort Metric",
                         data: rawData.map(r => ({ x: r.date, y: r["one_rm"] })),
                         borderColor: "#0d6efd",
                         backgroundColor: "#0d6efd",
@@ -238,7 +238,7 @@
 
             document.getElementById("chartMetric").addEventListener("change", function() {
                 currentMetric = this.value;
-                const labels = { "1rm": "Estimated 1RM", "weight": "Weight", "reps": "Reps", "diff": "Diff (vs Last)", "diff_weight": "Diff Weight" };
+                const labels = { "1rm": "Estimated Effort Metric", "weight": "Weight", "reps": "Reps", "diff": "Diff (vs Last)", "diff_weight": "Diff Weight" };
                 chart.data.datasets[0].label = `Base Line: ${labels[currentMetric]}`;
                 chart.data.datasets[0].data = rawData.map(r => ({ x: r.date, y: r[currentMetric] }));
                 chart.update();
@@ -406,7 +406,7 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <span class="fw-bold">{{ log.date }}</span>
-                            <span class="text-secondary ms-2">{{ log.weight }} lbs · {{ log.reps }} {{ selected_unit | capitalize }}s · 1RM: {{ log["one_rm"] }} · 1RM Diff: {{ log["diff"] }} · Weight Diff: {{ log["diff_weight"] }}</span>
+                            <span class="text-secondary ms-2">{{ log.weight }} lbs · {{ log.reps }} {{ selected_unit | capitalize }}s · Effort Metric: {{ log["one_rm"] }} · Effort Metric Diff: {{ log["diff"] }} · Weight Diff: {{ log["diff_weight"] }}</span>
                             {% if log.notes %}
                                 <br><small class="text-secondary fst-italic">"{{ log.notes }}"</small>
                             {% endif %}
@@ -481,7 +481,7 @@
         <input type="hidden" name="selected_prog" value="{{ selected_prog }}">
         <input type="hidden" name="selected_ex" value="{{ selected_ex }}">
         <input type="hidden" name="selected_set" value="{{ selected_set }}">
-        <button type="submit" class="btn btn-link text-secondary small p-0">Mass Recalculate 1RM &amp; Diffs</button>
+        <button type="submit" class="btn btn-link text-secondary small p-0">Mass Recalculate Effort Metric &amp; Diffs</button>
     </form>
     {% else %}
     <span></span>
