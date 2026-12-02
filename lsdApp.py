@@ -1678,6 +1678,8 @@ def manage():
                     else:
                         open_order += 1
 
+                    print(f"unnit {new_unit}, formula {new_formula}")
+
                     appendExercise({
                         "user_id": int(session["user_id"]),
                         "program_name": selected_edit,
