@@ -1116,6 +1116,8 @@ def run():
         notes = request.form.get(f"notes_{set_num}", "")
         selected = request.form.get("selected_program")
 
+        match = next((e for e in exercises if e["exercise_name"] == exercise_name), None)
+
         if not check_date(workout_date, date_format):
             error_message = (f"Invalid date format! Please use the format matching your settings "
                              f"(e.g., {iso_to_display(today, date_format)}).")
@@ -1130,7 +1132,7 @@ def run():
             reps = int(reps)
 
             if reps > 1:
-                one_rm = round(weight * (1 + float(reps) / 30), 3)
+                one_rm = round(get_1rm(weight, reps, match["one_rm_formula"]), 3)
             else:
                 one_rm = weight * reps
 
@@ -1166,13 +1168,8 @@ def run():
             else:
                 success_message = f"Logged {exercise_name} Set {set_num} — 1RM: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
 
-            exercises = sorted(
-                [row for row in user_ex if row["program_name"] == selected],
-                key=lambda x: int(x["exercise_order"])
-            )
-
             quick_index = user_settings["quick_indexing"]
-            match = next((e for e in exercises if e["exercise_name"] == exercise_name), None)
+
             if quick_index == 1:
                 if match:
                     current_index = int(match["exercise_order"]) - 1
@@ -2103,7 +2100,7 @@ def logs():
                 upd_reps = int(upd_reps)
 
                 if upd_reps > 1:
-                    new_1rm = round(upd_weight * (1 + float(upd_reps) / 30), 3)
+                    new_1rm = round(get_1rm(upd_weight, upd_reps, exercise_data["one_rm_formula"]), 3)
                 else:
                     new_1rm = upd_weight * upd_reps
                 before = get_date(user_data_exercise, matching["id"], direction=-1)  # chronologically earlier
@@ -2137,14 +2134,12 @@ def logs():
             prev_weight = None
 
             for log in programLogs:
-                reps = float(log["reps"])
+                reps = int(log["reps"])
                 weight = float(log["weight"])
-                if reps >= 2:
-                    new_1rm = round(weight * (1 + reps / 30), 3)
-                elif reps == 1:
-                    new_1rm = weight
+                if reps > 1:
+                    new_1rm = round(get_1rm(weight, reps, exercise_data["one_rm_formula"]), 3)
                 else:
-                    new_1rm = 0
+                    new_1rm = weight * reps
 
                 if prev_1rm is not None:
                     new_diff = round(new_1rm - prev_1rm, 3)
