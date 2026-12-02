@@ -527,12 +527,12 @@ def generate_report(user_data, exercises, selected, last_entries, prev_entries, 
     return reports
 
 def generate_recommendation(max_rep_range: int, min_rep_range: int, last_weight: float, last_reps: int,
-                            last_one_rm: float, base: float, increment: float, imprv_coef: float) -> tuple:
+                            last_one_rm: float, base: float, increment: float, imprv_coef: float, formula: int) -> tuple:
     if last_reps >= (max_rep_range * (1 + imprv_coef)):
-        return max(round(((last_one_rm / (1 + (min_rep_range / 30))) - last_weight) / increment)
+        return max(round((get_weight_1rm(last_one_rm, min_rep_range, formula) - last_weight) / increment)
                      * increment + last_weight, base), min_rep_range
     elif last_reps < ((min_rep_range - 1) * (1 - imprv_coef)):
-        return max(round(((last_one_rm / (1 + (max_rep_range / 30))) - last_weight) / increment)
+        return max(round((get_weight_1rm(last_one_rm, max_rep_range, formula) - last_weight) / increment)
                      * increment + last_weight, base), max_rep_range
     elif last_reps >= max_rep_range:
         return last_weight + increment, min_rep_range
@@ -999,7 +999,8 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, date_f
                     generated_recommendation = generate_recommendation(int(maxRepRange[s - 1]), int(minRepRange[s - 1]),
                                                                        float(last['weight']), int(last['reps']),
                                                                        float(last["one_rm"]), ex["base"],
-                                                                       float(ex["increment"]), float(imprv_coef))
+                                                                       float(ex["increment"]), float(imprv_coef),
+                                                                       int(ex["one_rm_formula"]))
                     rec_weights[key] = generated_recommendation[0]
                     rec_reps[key] = generated_recommendation[1]
                     recommendations[key] = f"Recommended: {rec_weights[key]} lbs for {rec_reps[key]} {ex['unit']}s"
