@@ -1637,7 +1637,7 @@ def manage():
             new_notes = request.form.get("new_notes", "")
             new_order = request.form.get("new_order", open_order).replace(" ", "")
             new_unit = request.form.get("new_unit", "rep")
-            new_formula = request.form.get("new_unit", 0)
+            new_formula = request.form.get("new_formula", 0)
             new_link = request.form.get("new_link", "")
 
             if not check_text(new_exercise):
