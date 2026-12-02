@@ -8,6 +8,7 @@ import pytz
 import bcrypt
 import uuid
 import random
+import math
 import secrets
 import string
 import re
@@ -227,6 +228,34 @@ def get_diff(data, program, exercise, set_num, current, max=0):
                 int(row["set_num"]) == int(set_num) and max == 1):
             return round(current - float(row["weight"]), 3)
     return 0
+
+def get_1rm(weight: float, reps: int, formula=0) -> float:
+    if formula == 0: # epley
+        return weight * (1 + (float(reps) / 30))
+    elif formula == 1: # brzycki
+        return weight * (36 / (37 - float(reps)))
+    elif formula == 2: # lombardi
+        return weight * (float(reps) ** 0.1)
+    elif formula == 3: # O'Conner
+        return weight * (1 + (float(reps) / 40))
+    elif formula == 4: # Mayhew
+        return (100 * weight) / (52.2 + 41.9 * math.exp(-0.055 * float(reps)))
+    else: # volume
+        return weight * float(reps)
+
+def get_weight_1rm(one_rm: float, reps: int, formula=0) -> float:
+    if formula == 0: # epley
+        return one_rm / (1 + (float(reps) / 30))
+    elif formula == 1: # brzycki
+        return one_rm / (36 / (37 - float(reps)))
+    elif formula == 2: # lombardi
+        return one_rm / (float(reps) ** 0.1)
+    elif formula == 3: # O'Conner
+        return one_rm / (1 + (float(reps) / 40))
+    elif formula == 4: # Mayhew
+        return (one_rm * (52.2 + 41.9 * math.exp(-0.055 * float(reps)))) / 100
+    else: # volume
+        return one_rm / float(reps)
 
 # generate helper functions
 
@@ -1502,8 +1531,6 @@ def manage():
         else:
             break
 
-
-
     if request.method == "POST":
         if action == "create_program":
             new_program_name = request.form.get("new_program_name", "").strip()
@@ -1610,6 +1637,7 @@ def manage():
             new_notes = request.form.get("new_notes", "")
             new_order = request.form.get("new_order", open_order).replace(" ", "")
             new_unit = request.form.get("new_unit", "rep")
+            new_formula = request.form.get("new_unit", 0)
             new_link = request.form.get("new_link", "")
 
             if not check_text(new_exercise):
@@ -1662,6 +1690,7 @@ def manage():
                         "exercise_order": new_order,
                         "notes": new_notes,
                         "unit": new_unit,
+                        "one_rm_formula": new_formula,
                         "link": new_link
                     })
 
@@ -1719,6 +1748,7 @@ def manage():
             upd_notes = request.form.get("upd_notes", "")
             upd_order = request.form.get("upd_order").replace(" ", "")
             upd_unit = request.form.get("upd_unit")
+            upd_formula = request.form.get("upd_formula")
             upd_link = request.form.get("upd_link", "")
             edit_exercises = [row for row in user_ex if row["program_name"] == selected_edit]
 
@@ -1774,6 +1804,7 @@ def manage():
                             "exercise_order": upd_order,
                             "notes": upd_notes,
                             "unit": upd_unit,
+                            "one_rm_formula": upd_formula,
                             "link": upd_link
                         })
 
