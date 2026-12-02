@@ -190,16 +190,14 @@
                             <input type="number" name="new_base" class="form-control form-control-sm" value="0" min="0" required>
                         </div>
                         <div class="col-md-1">
-                            <label class="form-label text-secondary small">Progress Formula</label>
-                            <select name="new_formula" class="form-select form-select-sm">
-                                <option value=0>Epley</option>
-                                <option value=1>Brzycki</option>
-                                <option value=2>Lombardi</option>
-                                <option value=3>O'Conner</option>
-                                <option value=4>Mayhew</option>
-                                <option value=5>Volume</option>
-                            </select>
-                        </div>
+                                <label class="form-label text-secondary small">Progress Formula</label>
+                                <select name="new_formula" class="form-select form-select-sm">
+                                    {% for value, name in [(0, "Epley"), (1, "Brzycki"), (2, "Lombardi"),
+                                                           (3, "O'Conner"), (4, "Mayhew"), (5, "Volume")] %}
+                                    <option value="{{ value }}" {{ "selected" if ex.one_rm_formula == value }}>{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
                     </div>
                     <div class="row g-2 mb-3">
                         <p class="text-secondary mb-1">Preferences</p>
@@ -322,12 +320,10 @@
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Progress Formula</label>
                                 <select name="upd_formula" class="form-select form-select-sm">
-                                    <option value=0 {% if ex.one_rm_formula == "0" %} selected {% endif %}>Epley</option>
-                                    <option value=1 {% if ex.one_rm_formula == "1" %} selected {% endif %}>Brzycki</option>
-                                    <option value=2 {% if ex.one_rm_formula == "2" %} selected {% endif %}>Lombardi</option>
-                                    <option value=3 {% if ex.one_rm_formula == "3" %} selected {% endif %}>O'Conner</option>
-                                    <option value=4 {% if ex.one_rm_formula == "4" %} selected {% endif %}>Mayhew</option>
-                                    <option value=5 {% if ex.one_rm_formula == "5" %} selected {% endif %}>Volume</option>
+                                    {% for value, name in [(0, "Epley"), (1, "Brzycki"), (2, "Lombardi"),
+                                                           (3, "O'Conner"), (4, "Mayhew"), (5, "Volume")] %}
+                                    <option value="{{ value }}" {{ "selected" if ex.one_rm_formula == value }}>{{ name }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                         </div>
