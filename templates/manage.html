@@ -217,12 +217,12 @@
                                 <option value="kilometer">Kilometer</option>
                             </select>
                         </div>
-                        <div class="col-md-1">
+                        <div class="col-md-2">
                             <label class="form-label text-secondary small">Notes (optional)</label>
                             <input type="text" name="new_notes" class="form-control form-control-sm">
                         </div>
                         {% if show_link == 1 %}
-                            <div class="col-md-1">
+                            <div class="col-md-2">
                                 <label class="form-label text-secondary small">Link (optional)</label>
                                 <input type="text" name="new_link" class="form-control form-control-sm">
                             </div>
@@ -345,12 +345,12 @@
                                     <option value="kilometer" {% if ex.unit == "kilometer" %}selected{% endif %}>Kilometer</option>
                                 </select>
                             </div>
-                            <div class="col-md-1">
+                            <div class="col-md-2">
                                 <label class="form-label text-secondary small">Notes</label>
                                 <input type="text" name="upd_notes" class="form-control form-control-sm" value="{{ ex.notes }}">
                             </div>
                             {% if show_link == 1 %}
-                                <div class="col-md-1">
+                                <div class="col-md-2">
                                     <label class="form-label text-secondary small">Link</label>
                                     <input type="text" name="upd_link" class="form-control form-control-sm" value="{{ ex.link }}">
                                 </div>

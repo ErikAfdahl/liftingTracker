@@ -1661,6 +1661,7 @@ def manage():
                 new_inc = float(new_inc)
                 new_base = float(new_base)
                 new_order = int(new_order)
+                print(f"open order is {open_order}")
 
                 new_min = check_rep_range(new_min, new_sets)
                 new_max = check_rep_range(new_max, new_sets)
@@ -1673,10 +1674,6 @@ def manage():
                             if int(ex["exercise_order"]) >= new_order:
                                 # next_order = max(int(e["exercise_order"]) for e in edit_exercises) + 1
                                 updateExercise(ex["id"], {"exercise_order": ex["exercise_order"] + 1})
-                    else:
-                        open_order += 1
-
-                    print(f"unnit {new_unit}, formula {new_formula}")
 
                     appendExercise({
                         "user_id": int(session["user_id"]),
