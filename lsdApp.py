@@ -1471,30 +1471,13 @@ def run_results():
 def get_open_order(prog_ex: list) -> int:
     open_order = 1
 
-    for ex in prog_ex:  # this needs to store the value for each program
-        print(f"exercise : {ex['exercise_name']} order : {ex['exercise_order']}")
-        # print(f"exercise {ex['exercise_name']} order {ex['exercise_order']}")
+    for ex in prog_ex:
         if ex["exercise_order"] == open_order:
-            print(f"exercise dwqdwq {ex['exercise_name']}")
             open_order += 1
-            print(open_order)
         else:
-            print(f"breaking at exercise {ex['exercise_name']} order ")
             break
 
     return open_order
-
-
-def get_max_orders(user_programs: list, user_ex: list) -> dict:
-    max_orders = {}
-
-    for prog in user_programs:
-        prog_exercises = [row for row in user_ex if row["program_name"] == prog["program_name"]]
-        key = prog["program_name"]
-        max_orders[key] = len(prog_exercises) + 1
-
-    return max_orders
-
 
 @app.route("/manage", methods=["GET", "POST"])
 def manage():
@@ -1549,7 +1532,7 @@ def manage():
     )
 
     open_order = get_open_order(edit_exercises)
-    max_orders = get_max_orders(user_programs, user_ex)
+    max_orders = len(user_ex) + 1
 
     if request.method == "POST":
         if action == "create_program":
@@ -1729,7 +1712,7 @@ def manage():
                         key=lambda x: int(x["exercise_order"])
                     )
 
-                    max_orders["selected_edit"] += 1
+                    max_order += 1
 
         elif action == "delete_exercise":
             exercise_name = request.form.get("exercise_name")
@@ -1755,7 +1738,7 @@ def manage():
             ex_data = getAllExercises()
             user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
             open_order -= 1
-            max_orders['selected_edit'] -= 1
+            max_order -= 1
 
         elif action == "save_exercise":
             exercise_name = request.form.get("exercise_name")
@@ -1854,14 +1837,14 @@ def manage():
     print(f"fewoinfeoewifn {edit_exercises}")
 
     print(f"open_orders is {open_order}")
-    print(f"max orders is {max_orders}")
+    print(f"max orders is {max_order}")
 
     return render_template("manage.html",
                            my_programs=my_programs,
                            selected_edit=selected_edit,
                            edit_exercises=edit_exercises,
                            open_order=open_order,
-                           max_orders=max_orders,
+                           max_order=max_order,
                            show_link=show_link,
                            code=code,
                            prog_notes=prog_notes,

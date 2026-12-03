@@ -46,9 +46,6 @@
         <p class="text-secondary">No programs yet! Create one above.</p>
     </div>
 {% else %}
-    {% set key = selected_edit %}
-    {% set max_order = max_orders.get(key) %}
-
     <!-- Program selector -->
     <form method="GET" action="/manage" class="mb-3">
         <div class="row align-items-end g-2">
