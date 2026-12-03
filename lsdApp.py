@@ -1486,6 +1486,7 @@ def get_open_orders(user_programs: list, user_ex: list) -> dict:
                     open_order += 1
                     print(open_order)
                 else:
+                    print(f"breaking at exercise {ex['exercise_name']} order ")
                     break
             print()
         key = prog["program_name"]
