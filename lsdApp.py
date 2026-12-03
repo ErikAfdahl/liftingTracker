@@ -1853,6 +1853,9 @@ def manage():
         key=lambda x: int(x["exercise_order"])
     ) if selected_edit else []
 
+    print(f"open_orders is {open_orders}")
+    print(f"max orders is {max_orders}")
+
     return render_template("manage.html",
                            my_programs=my_programs,
                            selected_edit=selected_edit,
