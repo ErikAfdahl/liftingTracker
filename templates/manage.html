@@ -147,6 +147,10 @@
 
     <!-- Add Exercise -->
 {% if max_exercises + 1 > max_order %}
+    {% set key = selected_edit %}
+    {% set open_order = open_orders.get(key) %}
+    {% set max_order = max_orders.get(key) %}
+
     <div class="card mb-3">
         <div class="card-header">
             <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#addExercise">+ Add Exercise</a>
@@ -158,7 +162,7 @@
                     <input type="hidden" name="selected_program" value="{{ selected_edit }}">
                     <div class="row g-2 mb-3">
                         <p class="text-secondary mb-1">Basics</p>
-                        <div class="col-md-1">
+                        <div class="col-md-2">
                             <label class="form-label text-secondary small">Exercise Name</label>
                             <input type="text" name="new_exercise" class="form-control form-control-sm" value="Exercise" required>
                         </div>
@@ -174,13 +178,13 @@
                             <label class="form-label text-secondary small">Max</label>
                             <input type="text" name="new_max" class="form-control form-control-sm" value="8" min="0" required>
                         </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Order</label>
-                            <input type="number" name="new_order" class="form-control form-control-sm" value="{{ next_order }}" min="1" max="{{ max_order }}" required>
-                        </div>
                     </div>
                     <div class="row g-2 mb-3">
                         <p class="text-secondary mb-1">Advanced</p>
+                        <div class="col-md-1">
+                            <label class="form-label text-secondary small">Order</label>
+                            <input type="number" name="new_order" class="form-control form-control-sm" value="{{ open_order }}" min="1" max="{{ max_order }}" required>
+                        </div>
                         <div class="col-md-1">
                             <label class="form-label text-secondary small">Increment</label>
                             <input type="number" name="new_inc" class="form-control form-control-sm" value="5.0" min="0" required>
@@ -288,7 +292,7 @@
                         <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                         <div class="row g-2 mb-3">
                             <p class="text-secondary mb-1">Basic</p>
-                            <div class="col-md-1">
+                            <div class="col-md-2">
                                 <label class="form-label text-secondary small">Exercise Name</label>
                                 <input type="text" name="upd_name" class="form-control form-control-sm" value="{{ ex.exercise_name }}" required>
                             </div>
@@ -304,13 +308,13 @@
                                 <label class="form-label text-secondary small">Max {{ ex.unit }}s</label>
                                 <input type="text" name="upd_max" class="form-control form-control-sm" value="{{ ex.max_reps }}" min="0" required>
                             </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <p class="text-secondary mb-1">Advanced</p>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Order</label>
                                 <input type="number" name="upd_order" class="form-control form-control-sm" value="{{ ex.exercise_order }}" min="1" max="{{ max_order }}" required>
                             </div>
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <p class="text-secondary mb-1">Advanced</p>
                             <div class="col-md-1">
                                 <label class="form-label text-secondary small">Increment</label>
                                 <input type="number" name="upd_inc" class="form-control form-control-sm" value="{{ ex.increment }}" min="0" required>
