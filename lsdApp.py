@@ -1474,6 +1474,8 @@ def get_open_orders(user_programs: list, user_ex: list) -> dict:
     for prog in user_programs:
         open_order = 1
         prog_exercises = [row for row in user_ex if row["program_name"] == prog["program_name"]]
+        print(f"Program : {prog['program_name']}")
+        print(prog_exercises)
 
         for ex in prog_exercises:  # this needs to store the value for each program
             print(f"exercise : {ex['exercise_name']} order : {ex['exercise_order']}")
