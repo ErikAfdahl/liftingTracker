@@ -46,6 +46,9 @@
         <p class="text-secondary">No programs yet! Create one above.</p>
     </div>
 {% else %}
+    {% set key = selected_edit %}
+    {% set open_order = open_orders.get(key) %}
+    {% set max_order = max_orders.get(key) %}
 
     <!-- Program selector -->
     <form method="GET" action="/manage" class="mb-3">
@@ -70,183 +73,179 @@
         </form>
     </div>
 
-<!-- Legend -->
-<div class="mb-3">
-    <a class="text-secondary small" data-bs-toggle="collapse" href="#legend">Legend ▾</a>
-    <div class="collapse mt-2" id="legend">
-        <div class="card card-body text-secondary small">
-            <p><strong>Basic</strong> — Things that are needed.</p>
-            <p><strong>Exercise Name</strong> — What you want this exercise to be called.</p>
-            <p><strong>Sets</strong> — How many sets for this exercise (required).</p>
-            <p><strong>Min / Max</strong> — The rep range to aim for each set. To set different ranges per set,
-                separate values with a comma — e.g. Min: <code>6,4</code> and Max: <code>8,6</code> means set 1 is 6–8
-                reps and set 2 is 4–6 reps. If you enter a single value it applies to all sets. Set both to the same
-                number to target a specific rep count, or both to 0 to disable rep recommendations (required).</p>
-            <p><strong>Order</strong> — Where this exercise appears in your program (required).</p>
-            <p><strong>Advanced</strong> — Best to leave these as is if you don't care or don't know what they do.</p>
-            <p><strong>Increment</strong> — How much weight goes up or down per adjustment (e.g. 5 for one dumbbell, 10 for a pair) (optional).</p>
-            <p><strong>Bar Weight</strong> — Weight of the bar (if the exercise does not use a bar, set to 0) (optional).</p>
-            <p><strong>Preferences</strong> — Customize the exercise.</p>
-            <p><strong>Unit</strong> — What is being counted (optional).</p>
-            <p><strong>Notes</strong> — Any extra info for this exercise (optional).</p>
-            <p><strong>Link</strong> — Link to outside demonstration video (only accessible if show link is on in the program) (optional).</p>
+    <!-- Legend -->
+    <div class="mb-3">
+        <a class="text-secondary small" data-bs-toggle="collapse" href="#legend">Legend ▾</a>
+        <div class="collapse mt-2" id="legend">
+            <div class="card card-body text-secondary small">
+                <p><strong>Basic</strong> — Things that are needed.</p>
+                <p><strong>Exercise Name</strong> — What you want this exercise to be called.</p>
+                <p><strong>Sets</strong> — How many sets for this exercise (required).</p>
+                <p><strong>Min / Max</strong> — The rep range to aim for each set. To set different ranges per set,
+                    separate values with a comma — e.g. Min: <code>6,4</code> and Max: <code>8,6</code> means set 1 is 6–8
+                    reps and set 2 is 4–6 reps. If you enter a single value it applies to all sets. Set both to the same
+                    number to target a specific rep count, or both to 0 to disable rep recommendations (required).</p>
+                <p><strong>Order</strong> — Where this exercise appears in your program (required).</p>
+                <p><strong>Advanced</strong> — Best to leave these as is if you don't care or don't know what they do.</p>
+                <p><strong>Increment</strong> — How much weight goes up or down per adjustment (e.g. 5 for one dumbbell, 10 for a pair) (optional).</p>
+                <p><strong>Bar Weight</strong> — Weight of the bar (if the exercise does not use a bar, set to 0) (optional).</p>
+                <p><strong>Preferences</strong> — Customize the exercise.</p>
+                <p><strong>Unit</strong> — What is being counted (optional).</p>
+                <p><strong>Notes</strong> — Any extra info for this exercise (optional).</p>
+                <p><strong>Link</strong> — Link to outside demonstration video (only accessible if show link is on in the program) (optional).</p>
+            </div>
         </div>
     </div>
-</div>
 
-<div class="mb-3">
-    <a class="text-secondary small" data-bs-toggle="collapse" href="#code">Show Code ▾</a>
-    <div class="collapse mt-2" id="code">
-        <div class="card card-body text-secondary small">
-            <p>{{ code }}</p>
+    <div class="mb-3">
+        <a class="text-secondary small" data-bs-toggle="collapse" href="#code">Show Code ▾</a>
+        <div class="collapse mt-2" id="code">
+            <div class="card card-body text-secondary small">
+                <p>{{ code }}</p>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- Edit Program -->
-<div class="card mb-3">
-    <div class="card-header">
-        <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#editProgram">+ Edit Program</a>
-    </div>
-    <div class="collapse" id="editProgram">
-        <div class="card-body">
-            <form method="POST">
-                <input type="hidden" name="action" value="edit_program">
-                <input type="hidden" name="selected_program" value="{{ selected_edit }}">
-                <div class="row g-2 align-items-end mb-2">
-                    <div class="col-md-4">
-                        <label class="form-label text-secondary small">Program Name</label>
-                        <input type="text" name="new_program_name" class="form-control form-control-sm" value="{{ selected_edit }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label text-secondary small">Notes</label>
-                        <input type="text" name="new_program_notes" class="form-control form-control-sm" value="{{ prog_notes if prog_notes else '' }}">
-                    </div>
-                    <div class="col-md-2">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch"
-                                   name="new_program_active" id="new_program_active" value="1"
-                                   {% if active == 1 %}checked{% endif %}>
-                            <label class="form-check-label small text-secondary" for="new_program_active">Active</label>
-                        </div>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch"
-                                   name="new_show_links" id="new_show_links" value="1"
-                                   {% if show_link == 1 %}checked{% endif %}>
-                            <label class="form-check-label small text-secondary" for="new_show_links">Show Links</label>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary btn-sm w-100">Save Changes</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-    <!-- Add Exercise -->
-{% if max_exercises + 1 > max_order %}
-    {% set key = selected_edit %}
-    {% set open_order = open_orders.get(key) %}
-    {% set max_order = max_orders.get(key) %}
-
+    <!-- Edit Program -->
     <div class="card mb-3">
         <div class="card-header">
-            <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#addExercise">+ Add Exercise</a>
+            <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#editProgram">+ Edit Program</a>
         </div>
-        <div class="collapse" id="addExercise">
+        <div class="collapse" id="editProgram">
             <div class="card-body">
                 <form method="POST">
-                    <input type="hidden" name="action" value="add_exercise">
+                    <input type="hidden" name="action" value="edit_program">
                     <input type="hidden" name="selected_program" value="{{ selected_edit }}">
-                    <div class="row g-2 mb-3">
-                        <p class="text-secondary mb-1">Basics</p>
-                        <div class="col-md-2">
-                            <label class="form-label text-secondary small">Exercise Name</label>
-                            <input type="text" name="new_exercise" class="form-control form-control-sm" value="Exercise" required>
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small">Program Name</label>
+                            <input type="text" name="new_program_name" class="form-control form-control-sm" value="{{ selected_edit }}">
                         </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Sets</label>
-                            <input type="number" name="new_sets" class="form-control form-control-sm" value="2" min="1" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Min</label>
-                            <input type="text" name="new_min" class="form-control form-control-sm" value="6" min="0" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Max</label>
-                            <input type="text" name="new_max" class="form-control form-control-sm" value="8" min="0" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <p class="text-secondary mb-1">Advanced</p>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Order</label>
-                            <input type="number" name="new_order" class="form-control form-control-sm" value="{{ open_order }}" min="1" max="{{ max_order }}" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Increment</label>
-                            <input type="number" name="new_inc" class="form-control form-control-sm" value="5.0" min="0" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Bar Weight</label>
-                            <input type="number" name="new_base" class="form-control form-control-sm" value="0" min="0" required>
-                        </div>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Effort Metric</label>
-                            <select name="new_formula" class="form-select form-select-sm">
-                                <option value=0>Epley</option>
-                                <option value=1>Brzycki</option>
-                                <option value=2>Lombardi</option>
-                                <option value=3>O'Conner</option>
-                                <option value=4>Mayhew</option>
-                                <option value=5>Volume</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <p class="text-secondary mb-1">Preferences</p>
-                        <div class="col-md-1">
-                            <label class="form-label text-secondary small">Unit</label>
-                            <select name="new_unit" class="form-select form-select-sm">
-                                <option value="rep">Rep</option>
-                                <option value="second">Second</option>
-                                <option value="minute">Minute</option>
-                                <option value="hour">Hour</option>
-                                <option value="foot">Foot</option>
-                                <option value="yard">Yard</option>
-                                <option value="mile">Mile</option>
-                                <option value="meter">Meter</option>
-                                <option value="kilometer">Kilometer</option>
-                            </select>
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small">Notes</label>
+                            <input type="text" name="new_program_notes" class="form-control form-control-sm" value="{{ prog_notes if prog_notes else '' }}">
                         </div>
                         <div class="col-md-2">
-                            <label class="form-label text-secondary small">Notes (optional)</label>
-                            <input type="text" name="new_notes" class="form-control form-control-sm">
-                        </div>
-                        {% if show_link == 1 %}
-                            <div class="col-md-2">
-                                <label class="form-label text-secondary small">Link (optional)</label>
-                                <input type="text" name="new_link" class="form-control form-control-sm">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       name="new_program_active" id="new_program_active" value="1"
+                                       {% if active == 1 %}checked{% endif %}>
+                                <label class="form-check-label small text-secondary" for="new_program_active">Active</label>
                             </div>
-                        {% endif %}
-                    </div>
-                    <div class="row g-2 align-items-end">
-                        <div class="col-md-1">
-                            <button type="submit" class="btn btn-primary btn-sm w-100">Add Exercise</button>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       name="new_show_links" id="new_show_links" value="1"
+                                       {% if show_link == 1 %}checked{% endif %}>
+                                <label class="form-check-label small text-secondary" for="new_show_links">Show Links</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Save Changes</button>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-{% else %}
-    <div class="alert alert-danger alert-dismissible fade show">
-        Max exercises added.
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-{% endif %}
+
+        <!-- Add Exercise -->
+    {% if max_exercises + 1 > max_order %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#addExercise">+ Add Exercise</a>
+            </div>
+            <div class="collapse" id="addExercise">
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="add_exercise">
+                        <input type="hidden" name="selected_program" value="{{ selected_edit }}">
+                        <div class="row g-2 mb-3">
+                            <p class="text-secondary mb-1">Basics</p>
+                            <div class="col-md-2">
+                                <label class="form-label text-secondary small">Exercise Name</label>
+                                <input type="text" name="new_exercise" class="form-control form-control-sm" value="Exercise" required>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Sets</label>
+                                <input type="number" name="new_sets" class="form-control form-control-sm" value="2" min="1" required>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Min</label>
+                                <input type="text" name="new_min" class="form-control form-control-sm" value="6" min="0" required>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Max</label>
+                                <input type="text" name="new_max" class="form-control form-control-sm" value="8" min="0" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <p class="text-secondary mb-1">Advanced</p>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Order</label>
+                                <input type="number" name="new_order" class="form-control form-control-sm" value="{{ open_order }}" min="1" max="{{ max_order }}" required>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Increment</label>
+                                <input type="number" name="new_inc" class="form-control form-control-sm" value="5.0" min="0" required>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Bar Weight</label>
+                                <input type="number" name="new_base" class="form-control form-control-sm" value="0" min="0" required>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Effort Metric</label>
+                                <select name="new_formula" class="form-select form-select-sm">
+                                    <option value=0>Epley</option>
+                                    <option value=1>Brzycki</option>
+                                    <option value=2>Lombardi</option>
+                                    <option value=3>O'Conner</option>
+                                    <option value=4>Mayhew</option>
+                                    <option value=5>Volume</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <p class="text-secondary mb-1">Preferences</p>
+                            <div class="col-md-1">
+                                <label class="form-label text-secondary small">Unit</label>
+                                <select name="new_unit" class="form-select form-select-sm">
+                                    <option value="rep">Rep</option>
+                                    <option value="second">Second</option>
+                                    <option value="minute">Minute</option>
+                                    <option value="hour">Hour</option>
+                                    <option value="foot">Foot</option>
+                                    <option value="yard">Yard</option>
+                                    <option value="mile">Mile</option>
+                                    <option value="meter">Meter</option>
+                                    <option value="kilometer">Kilometer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label text-secondary small">Notes (optional)</label>
+                                <input type="text" name="new_notes" class="form-control form-control-sm">
+                            </div>
+                            {% if show_link == 1 %}
+                                <div class="col-md-2">
+                                    <label class="form-label text-secondary small">Link (optional)</label>
+                                    <input type="text" name="new_link" class="form-control form-control-sm">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-1">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Add Exercise</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-danger alert-dismissible fade show">
+            Max exercises added.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endif %}
 
     <hr>
 
