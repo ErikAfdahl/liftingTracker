@@ -1480,15 +1480,16 @@ def get_open_orders(user_programs: list, user_ex: list) -> dict:
         print(f"Program : {prog['program_name']}")
         print(prog_exercises)
 
-        for ex in prog_exercises:  # this needs to store the value for each program
-            print(f"exercise : {ex['exercise_name']} order : {ex['exercise_order']}")
-            # print(f"exercise {ex['exercise_name']} order {ex['exercise_order']}")
-            if ex["exercise_order"] == open_order:
-                print(f"exercise dwqdwq {ex['exercise_name']}")
-                open_order += 1
-                print(open_order)
-            else:
-                break
+        for ex in user_ex:  # this needs to store the value for each program
+            if ex["program_name"] == prog["program_name"]:
+                print(f"exercise : {ex['exercise_name']} order : {ex['exercise_order']}")
+                # print(f"exercise {ex['exercise_name']} order {ex['exercise_order']}")
+                if ex["exercise_order"] == open_order:
+                    print(f"exercise dwqdwq {ex['exercise_name']}")
+                    open_order += 1
+                    print(open_order)
+                else:
+                    break
             print()
         key = prog["program_name"]
         open_orders[key] = open_order
