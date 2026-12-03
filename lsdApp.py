@@ -1514,7 +1514,10 @@ def manage():
         return redirect(url_for("login"))
 
     ex_data = getAllExercises()
-    user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
+    user_ex = sorted(
+        [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])],
+        key=lambda x: int(x["exercise_order"])
+    )
 
     program_data = getAllPrograms()
     user_programs = sorted(
