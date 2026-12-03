@@ -1476,11 +1476,15 @@ def get_open_orders(user_programs: list, user_ex: list) -> dict:
         prog_exercises = [row for row in user_ex if row["program_name"] == prog["program_name"]]
 
         for ex in prog_exercises:  # this needs to store the value for each program
+            print(f"exercise : {ex['exercise_name']} order : {ex['order']}")
             # print(f"exercise {ex['exercise_name']} order {ex['exercise_order']}")
             if ex["exercise_order"] == open_order:
+                print(f"exercise dwqdwq {ex['exercise_name']}")
                 open_order += 1
+                print(open_order)
             else:
                 break
+            print()
         key = prog["program_name"]
         open_orders[key] = open_order
 
@@ -1491,7 +1495,6 @@ def get_max_orders(user_programs: list, user_ex: list) -> dict:
     max_orders = {}
 
     for prog in user_programs:
-        max_order = 1
         prog_exercises = [row for row in user_ex if row["program_name"] == prog["program_name"]]
         key = prog["program_name"]
         max_orders[key] = len(prog_exercises) + 1
@@ -1656,7 +1659,7 @@ def manage():
             new_min = request.form.get("new_min", "6,2").replace(" ", "")
             new_max = request.form.get("new_max", "8,4").replace(" ", "")
             new_notes = request.form.get("new_notes", "")
-            new_order = request.form.get("new_order", open_orders["selected_edit"]).replace(" ", "")
+            new_order = request.form.get("new_order", open_orders[selected_edit]).replace(" ", "")
             new_unit = request.form.get("new_unit", "rep")
             new_formula = request.form.get("new_formula", 0)
             new_link = request.form.get("new_link", "")
