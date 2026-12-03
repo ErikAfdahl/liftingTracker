@@ -149,7 +149,7 @@
     </div>
 
         <!-- Add Exercise -->
-    {% if max_exercises + 1 > max_order %}
+    {% if not max_order or max_exercises + 1 > max_order %}
         <div class="card mb-3">
             <div class="card-header">
                 <a class="text-decoration-none text-light" data-bs-toggle="collapse" href="#addExercise">+ Add Exercise</a>

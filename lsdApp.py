@@ -1490,6 +1490,7 @@ def get_open_orders(user_programs: list, user_ex: list) -> dict:
                     break
             print()
         key = prog["program_name"]
+        print(f"key : {key} is {open_order}")
         open_orders[key] = open_order
 
     return open_orders
