@@ -1471,6 +1471,9 @@ def run_results():
 def get_open_orders(user_programs: list, user_ex: list) -> dict:
     open_orders = {}
 
+    print(f" there are {len(user_programs)} programs")
+    print(user_programs)
+
     for prog in user_programs:
         open_order = 1
         prog_exercises = [row for row in user_ex if row["program_name"] == prog["program_name"]]
