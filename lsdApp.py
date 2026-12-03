@@ -1468,32 +1468,21 @@ def run_results():
                            message=None,
                            narrator=narrator)
 
-def get_open_orders(user_programs: list, user_ex: list) -> dict:
-    open_orders = {}
+def get_open_order(prog_ex: list) -> int:
+    open_order = 1
 
-    for prog in user_programs:
-        open_order = 1
-        prog_exercises = [row for row in user_ex if row["program_name"] == prog["program_name"]]
-        print(f"Program exercises : {prog['program_name']}")
-        print(prog_exercises)
+    for ex in prog_ex:  # this needs to store the value for each program
+        print(f"exercise : {ex['exercise_name']} order : {ex['exercise_order']}")
+        # print(f"exercise {ex['exercise_name']} order {ex['exercise_order']}")
+        if ex["exercise_order"] == open_order:
+            print(f"exercise dwqdwq {ex['exercise_name']}")
+            open_order += 1
+            print(open_order)
+        else:
+            print(f"breaking at exercise {ex['exercise_name']} order ")
+            break
 
-        for ex in user_ex:  # this needs to store the value for each program
-            if ex["program_name"] == prog["program_name"]:
-                print(f"exercise : {ex['exercise_name']} order : {ex['exercise_order']}")
-                # print(f"exercise {ex['exercise_name']} order {ex['exercise_order']}")
-                if ex["exercise_order"] == open_order:
-                    print(f"exercise dwqdwq {ex['exercise_name']}")
-                    open_order += 1
-                    print(open_order)
-                else:
-                    print(f"breaking at exercise {ex['exercise_name']} order ")
-                    break
-            print()
-        key = prog["program_name"]
-        print(f"key : {key} is {open_order}")
-        open_orders[key] = open_order
-
-    return open_orders
+    return open_order
 
 
 def get_max_orders(user_programs: list, user_ex: list) -> dict:
@@ -1559,9 +1548,8 @@ def manage():
         key=lambda x: int(x["exercise_order"])
     )
 
-    open_orders = get_open_orders(user_programs, user_ex)
+    open_order = get_open_order(edit_exercises)
     max_orders = get_max_orders(user_programs, user_ex)
-
 
     if request.method == "POST":
         if action == "create_program":
@@ -1589,7 +1577,6 @@ def manage():
                 my_programs.append(new_program_name)
                 selected_edit = new_program_name
                 success_message = f"Program '{new_program_name}' created! Now add exercises to it."
-                open_orders["new_program_name"] = 1
 
         elif action == "delete_program":
             rows_to_delete = [row for row in user_ex
@@ -1667,7 +1654,7 @@ def manage():
             new_min = request.form.get("new_min", "6,2").replace(" ", "")
             new_max = request.form.get("new_max", "8,4").replace(" ", "")
             new_notes = request.form.get("new_notes", "")
-            new_order = request.form.get("new_order", open_orders[selected_edit]).replace(" ", "")
+            new_order = request.form.get("new_order", open_order).replace(" ", "")
             new_unit = request.form.get("new_unit", "rep")
             new_formula = request.form.get("new_formula", 0)
             new_link = request.form.get("new_link", "")
@@ -1695,7 +1682,7 @@ def manage():
                 new_inc = float(new_inc)
                 new_base = float(new_base)
                 new_order = int(new_order)
-                print(f"open order is {open_orders['selected_edit']}")
+                print(f"open order is {open_order}")
 
                 new_min = check_rep_range(new_min, new_sets)
                 new_max = check_rep_range(new_max, new_sets)
@@ -1703,12 +1690,12 @@ def manage():
                 if not check_ranges2(new_min, new_max):
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
                 else:
-                    if new_order != open_orders['selected_edit']:
+                    if new_order != open_order:
                         for ex in edit_exercises:
                             if int(ex["exercise_order"]) >= new_order:
                                 # next_order = max(int(e["exercise_order"]) for e in edit_exercises) + 1
                                 updateExercise(ex["id"], {"exercise_order": ex["exercise_order"] + 1})
-                        open_orders['selected_edit'] += 1
+                        open_order += 1
 
                     appendExercise({
                         "user_id": int(session["user_id"]),
@@ -1767,7 +1754,7 @@ def manage():
             success_message = f"Deleted {exercise_name}!"
             ex_data = getAllExercises()
             user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
-            open_orders['selected_edit'] -= 1
+            open_order -= 1
             max_orders['selected_edit'] -= 1
 
         elif action == "save_exercise":
@@ -1864,14 +1851,16 @@ def manage():
         key=lambda x: int(x["exercise_order"])
     ) if selected_edit else []
 
-    print(f"open_orders is {open_orders}")
+    print(f"fewoinfeoewifn {edit_exercises}")
+
+    print(f"open_orders is {open_order}")
     print(f"max orders is {max_orders}")
 
     return render_template("manage.html",
                            my_programs=my_programs,
                            selected_edit=selected_edit,
                            edit_exercises=edit_exercises,
-                           open_orders=open_orders,
+                           open_order=open_order,
                            max_orders=max_orders,
                            show_link=show_link,
                            code=code,
