@@ -1796,6 +1796,7 @@ def manage():
     return render_template("manage.html",
                            my_programs=my_programs,
                            selected_program_exercises=selected_program_exercises,
+                           selected_program_name=selected_program_name,
                            open_order=open_order,
                            max_order=max_order,
                            show_link=show_link,

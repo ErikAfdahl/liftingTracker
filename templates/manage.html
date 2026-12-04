@@ -24,7 +24,7 @@
         <div class="card-body">
             <form method="POST">
                 <input type="hidden" name="action" value="create_program">
-                <input type="hidden" name="selected_program" value="{{ selected_program }}">
+                <input type="hidden" name="selected_program_name" value="{{ selected_program_name }}">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-4">
                         <input type="text" name="new_program_name" class="form-control" placeholder="Program name (e.g. Push, Pull, Legs)">
@@ -53,7 +53,7 @@
                 <label class="form-label text-secondary">Select Program to Edit</label>
                 <select name="program_name" class="form-select" onchange="this.form.submit()">
                     {% for prog in my_programs %}
-                        <option value="{{ prog }}" {% if prog == selected_program %}selected{% endif %}>{{ prog }}</option>
+                        <option value="{{ prog }}" {% if prog == selected_program_name %}selected{% endif %}>{{ prog }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -61,10 +61,10 @@
     </form>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold mb-0">{{ selected_program }}</h4>
+        <h4 class="fw-bold mb-0">{{ selected_program_name }}</h4>
         <form method="POST" onsubmit="return confirm('Are you sure you want to delete this entire program?')">
             <input type="hidden" name="action" value="delete_program">
-            <input type="hidden" name="selected_program" value="{{ selected_program }}">
+            <input type="hidden" name="selected_program_name" value="{{ selected_program_name }}">
             <button type="submit" class="btn btn-danger btn-sm">Delete Entire Program</button>
         </form>
     </div>
@@ -111,11 +111,11 @@
             <div class="card-body">
                 <form method="POST">
                     <input type="hidden" name="action" value="save_program">
-                    <input type="hidden" name="selected_program" value="{{ selected_program }}">
+                    <input type="hidden" name="selected_program_name" value="{{ selected_program_name }}">
                     <div class="row g-2 align-items-end mb-2">
                         <div class="col-md-4">
                             <label class="form-label text-secondary small">Program Name</label>
-                            <input type="text" name="new_program_name" class="form-control form-control-sm" value="{{ selected_program }}">
+                            <input type="text" name="new_program_name" class="form-control form-control-sm" value="{{ selected_program_name }}">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-secondary small">Notes</label>
@@ -154,7 +154,7 @@
                 <div class="card-body">
                     <form method="POST">
                         <input type="hidden" name="action" value="create_exercise">
-                        <input type="hidden" name="selected_program" value="{{ selected_program }}">
+                        <input type="hidden" name="selected_program_name" value="{{ selected_program_name }}">
                         <div class="row g-2 mb-3">
                             <p class="text-secondary mb-1">Basics</p>
                             <div class="col-md-2">
@@ -271,7 +271,7 @@
                                 data-bs-target="#edit_{{ loop.index }}">Edit</button>
                         <form method="POST" onsubmit="return confirm('Delete {{ ex.exercise_name }}?')">
                             <input type="hidden" name="action" value="delete_exercise">
-                            <input type="hidden" name="selected_program" value="{{ selected_program }}">
+                            <input type="hidden" name="selected_program_name" value="{{ selected_program_name }}">
                             <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                         </form>
@@ -283,7 +283,7 @@
                     <hr>
                     <form method="POST">
                         <input type="hidden" name="action" value="save_exercise">
-                        <input type="hidden" name="selected_program" value="{{ selected_program }}">
+                        <input type="hidden" name="selected_program_name" value="{{ selected_program_name }}">
                         <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                         <div class="row g-2 mb-3">
                             <p class="text-secondary mb-1">Basic</p>
@@ -323,7 +323,7 @@
                                 <select name="upd_formula" class="form-select form-select-sm">
                                     {% for value, name in [(0, "Epley"), (1, "Brzycki"), (2, "Lombardi"),
                                                            (3, "O'Conner"), (4, "Mayhew"), (5, "Volume")] %}
-                                    <option value="{{ value }}" {{ "selected" if ex.one_rm_formula == value }}>{{ name }}</option>
+                                    <option value="{{ value }}" {{ "selected_program_name" if ex.one_rm_formula == value }}>{{ name }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
