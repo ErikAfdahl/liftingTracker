@@ -15,7 +15,7 @@
                 <label class="form-label text-secondary">Select Program</label>
                 <select name="program_name" class="form-select" onchange="this.form.submit()">
                     {% for prog in my_programs %}
-                        <option value="{{ prog }}" {% if prog == selected %}selected{% endif %}>{{ prog }}</option>
+                        <option value="{{ prog }}" {% if prog == program_name %}program_name{% endif %}>{{ prog }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -48,7 +48,7 @@
                 <label class="form-label text-secondary">Select Program</label>
                 <select name="program_name" class="form-select" onchange="this.form.submit()">
                     {% for prog in my_programs %}
-                        <option value="{{ prog }}" {% if prog == selected %}selected{% endif %}>{{ prog }}</option>
+                        <option value="{{ prog }}" {% if prog == program_name %}program_name{% endif %}>{{ prog }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -57,13 +57,13 @@
 
     <!-- Exercise jump dropdown -->
     <form method="GET" action="/run" class="mb-3">
-        <input type="hidden" name="program_name" value="{{ selected }}">
+        <input type="hidden" name="program_name" value="{{ program_name }}">
         <div class="row align-items-end g-2">
             <div class="col-md-4">
                 <label class="form-label text-secondary small">Jump to Exercise</label>
                 <select name="ex_index" class="form-select form-select-sm" onchange="this.form.submit()">
                     {% for i in range(exercises | length) %}
-                        <option value="{{ i }}" {% if i == ex_index %}selected{% endif %}>
+                        <option value="{{ i }}" {% if i == ex_index %}program_name{% endif %}>
                             {{ exercises[i].exercise_name }}
                         </option>
                     {% endfor %}
@@ -169,7 +169,7 @@
 
                     <form method="POST" action="/run" class="mt-2">
                         <input type="hidden" name="action" value="log_set">
-                        <input type="hidden" name="selected_program" value="{{ selected }}">
+                        <input type="hidden" name="selected_program" value="{{ program_name }}">
                         <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                         <input type="hidden" name="set_num" value="{{ s }}">
                         <input type="hidden" name="ex_index" value="{{ ex_index }}">
@@ -236,7 +236,7 @@
 
             <form id="logAllForm" method="POST" action="/run">
                 <input type="hidden" name="action" value="log_all_sets">
-                <input type="hidden" name="selected_program" value="{{ selected }}">
+                <input type="hidden" name="selected_program" value="{{ program_name }}">
                 <input type="hidden" name="exercise_name" value="{{ ex.exercise_name }}">
                 <input type="hidden" name="ex_index" value="{{ ex_index }}">
             </form>
@@ -298,22 +298,22 @@
 
         <!-- Back / Next navigation -->
         <div class="d-flex justify-content-between align-items-center">
-            <a href="/logs?program_name={{ selected | urlencode }}&exercise={{ ex.exercise_name | urlencode }}"
+            <a href="/logs?program_name={{ program_name | urlencode }}&exercise={{ ex.exercise_name | urlencode }}"
                class="text-secondary small text-decoration-none">
                 View Logs
             </a>
 
             <div class="d-flex gap-2">
                 {% if ex_index > 0 %}
-                    <a href="/run?program_name={{ selected }}&ex_index={{ ex_index - 1 }}"
+                    <a href="/run?program_name={{ program_name }}&ex_index={{ ex_index - 1 }}"
                        class="btn btn-secondary">Back</a>
                 {% endif %}
 
                 {% if ex_index < exercises | length - 1 %}
-                    <a href="/run?program_name={{ selected }}&ex_index={{ ex_index + 1 }}"
+                    <a href="/run?program_name={{ program_name }}&ex_index={{ ex_index + 1 }}"
                        class="btn btn-primary">Next →</a>
                 {% else %}
-                    <a href="/run/results?program_name={{ selected }}" class="btn btn-success">Results</a>
+                    <a href="/run/results?program_name={{ program_name }}" class="btn btn-success">Results</a>
                 {% endif %}
             </div>
         </div>

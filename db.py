@@ -44,6 +44,15 @@ def getUserLogsByExercise(user_id, program, exercise, set_num):
             .order("id", desc=False)
             .execute().data)
 
+def getUserLogsByProgram(user_id, program):
+    return (supabase.table("logs")
+            .select("*")
+            .eq("user_id", user_id)
+            .eq("program_name", program)
+            .order("date", desc=False)
+            .order("id", desc=False)
+            .execute().data)
+
 def getUserLogsByDates(user_id, program, date_last, date_prev):
     return (supabase.table("logs")
             .select("*")

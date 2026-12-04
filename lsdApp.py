@@ -41,7 +41,7 @@ def display_to_iso(display_str: str, fmt: int) -> str:
 def hashPassword(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
-def isOpen(exercises, order):
+def isOpen(exercises: list, order: int) -> bool:
     for i in range(len(exercises)):
         if exercises[i]['order'] == order:
             return False
@@ -49,7 +49,7 @@ def isOpen(exercises, order):
 
 # check helper functions
 
-def check_date(date_string, fmt):
+def check_date(date_string: str, fmt: int) -> bool:
     # print("foiewiewioew")
     # print(fmt)
     # print(date_string)
@@ -63,45 +63,41 @@ def check_date(date_string, fmt):
     except ValueError:
         return False
 
-def check_ranges1(min, max):
-    if (not min) or (not max):
-        # print(f"1: {min}, {max}")
+def check_range_format(min_range: str, max_range: str) -> bool:
+    if (not min_range) or (not max_range):
         return False
-    elif (min[-1] == ",") or (max[-1] == ","):
-        # print(f"2: {min[-1]}, {max[-1]}")
+    elif (min_range[-1] == ",") or (max_range[-1] == ","):
         return False
     else:
-        for i in range(len(min)):
-            if (not min[i].isdigit()) and (min[i] != ","):
-                # print(f"3: {min[i]}")
+        for i in range(len(min_range)):
+            if (not min_range[i].isdigit()) and (min_range[i] != ","):
                 return False
 
-        for i in range(len(max)):
-            if (not max[i].isdigit()) and (max[i] != ","):
-                # print(f"3: {max[i]}")
+        for i in range(len(max_range)):
+            if (not max_range[i].isdigit()) and (max_range[i] != ","):
                 return False
 
     return True
 
-def check_rep_range(repRange, numSets):
+def check_rep_range(rep_range, num_sets: int) -> list:
     try:
-        parts = [int(x.strip()) for x in str(repRange).split(",")]
+        parts = [int(x.strip()) for x in str(rep_range).split(",")]
 
-        if len(parts) >= numSets:
-            return parts[:numSets]
+        if len(parts) >= num_sets:
+            return parts[:num_sets]
         else:
-            return parts + [parts[-1]] * (numSets - len(parts))
+            return parts + [parts[-1]] * (num_sets - len(parts))
     except ValueError:
         return []
 
-def check_ranges2(min, max):
-    if len(min) != 0 and len(max) != 0:
-        for i in range(len(min)):
-            if min[i] > max[i]:
+def check_range_values(min_range: list, max_range: list) -> bool:
+    if len(min_range) != 0 and len(max_range) != 0:
+        for i in range(len(min_range)):
+            if min_range[i] > max_range[i]:
                 return False
     return True
 
-def check_text(text, max_length=100):
+def check_text(text: str, max_length=100) -> bool:
     """Return True if text is non-empty, short enough, and uses only allowed characters."""
     if not isinstance(text, str):
         return False
@@ -116,22 +112,22 @@ def check_password(password: str, hashed: str) -> bool:
 
 # get helper functions
 
-def get_best_entry(data, program, exercise, set_num):
+def get_best_entry(data: list, program_name: str, exercise_name: str, set_num: int) -> float:
     best_1rm = 0
 
     for row in data:
-        if (row["program_name"] == program and row["exercise_name"] == exercise and
+        if (row["program_name"] == program_name and row["exercise_name"] == exercise_name and
                 int(row["set_num"]) == int(set_num)):
             if row["one_rm"] > best_1rm:
                 best_1rm = row["one_rm"]
 
     return best_1rm
 
-def get_occurrences(data, program, exercise, set_num, direction=0):
+def get_occurrences(data: list, program_name: str, exercise_name: str, set_num: int, direction=0) -> int:
     if direction == 2:
         acc = 1
         for row in reversed(data):
-            if (row["program_name"] == program and row["exercise_name"] == exercise and
+            if (row["program_name"] == program_name and row["exercise_name"] == exercise_name and
                     int(row["set_num"]) == int(set_num)):
                 if row["diff_weight"] == 0:
                     acc += 1
@@ -141,7 +137,7 @@ def get_occurrences(data, program, exercise, set_num, direction=0):
     else:
         acc = 0
         for row in reversed(data):
-            if (row["program_name"] == program and row["exercise_name"] == exercise and
+            if (row["program_name"] == program_name and row["exercise_name"] == exercise_name and
                     int(row["set_num"]) == int(set_num)):
 
                 if direction == -1: # if 1rm is regressing
@@ -162,10 +158,10 @@ def get_occurrences(data, program, exercise, set_num, direction=0):
 
     return acc
 
-def get_last_entry(data, program, exercise, set_num, back = 0):
+def get_last_entry(data: list, program_name: str, exercise_name: str, set_num: int, back = 0):
     acc = 0
     for row in reversed(data):
-        if row["program_name"] == program and row["exercise_name"] == exercise:
+        if row["program_name"] == program_name and row["exercise_name"] == exercise_name:
             if set_num == -1 or int(row["set_num"]) == set_num:
                 if acc == back:
                     return row
@@ -173,22 +169,22 @@ def get_last_entry(data, program, exercise, set_num, back = 0):
 
     return None
 
-def get_date_entry(data, program, exercise, set_num, date):
+def get_date_entry(data: list, program_name: str, exercise_name: str, set_num: int, date):
     for row in reversed(data):
-        if (row["program_name"] == program and row["exercise_name"] == exercise and
+        if (row["program_name"] == program_name and row["exercise_name"] == exercise_name and
                 int(row["set_num"]) == int(set_num) and row["date"] == date):
             return row
 
     return None
 
-def get_last_entered_log(user_id, program=None):
+def get_last_entered_log(user_id: int, program=None):
     query = supabase.table("logs").select("*").eq("user_id", user_id)
     if program:
         query = query.eq("program_name", program)
     data = query.order("id", desc=True).limit(1).execute().data
     return data[0] if data else None
 
-def get_date(data, updated_id, direction=1):
+def get_date(data: list, updated_id: int, direction=1):
     if direction == 1: # gets the row made after id call
         prev = None
         for row in reversed(data):
@@ -205,26 +201,17 @@ def get_date(data, updated_id, direction=1):
                 acc += 1
         return None
 
-def get_open_id(data):
-    # id = 1
-    id = data[-1]["id"] + 1
+def get_open_id(data: list) -> int:
+    return data[-1]["id"] + 1
 
-    # for i in data:
-    #     if i["id"] == id:
-    #         id += 1
-    #     else:
-    #         break
-
-    return id
-
-def get_diff(data, program, exercise, set_num, current, max=0):
+def get_diff(data: list, program_name: str, exercise_name: str, set_num: int, current: float, max=0) -> float:
     for row in reversed(data):
-        if (row["program_name"] == program and
-                row["exercise_name"] == exercise and
+        if (row["program_name"] == program_name and
+                row["exercise_name"] == exercise_name and
                 int(row["set_num"]) == int(set_num) and max == 0):
             return round(current - float(row["one_rm"]), 3)
-        elif (row["program_name"] == program and
-                row["exercise_name"] == exercise and
+        elif (row["program_name"] == program_name and
+                row["exercise_name"] == exercise_name and
                 int(row["set_num"]) == int(set_num) and max == 1):
             return round(current - float(row["weight"]), 3)
     return 0
@@ -257,9 +244,20 @@ def get_weight_1rm(one_rm: float, reps: int, formula=0) -> float:
     else: # volume
         return one_rm / float(reps)
 
+def get_open_order(prog_ex: list) -> int:
+    open_order = 1
+
+    for ex in prog_ex:
+        if ex["exercise_order"] == open_order:
+            open_order += 1
+        else:
+            break
+
+    return open_order
+
 # generate helper functions
 
-def generate_report(user_data, exercises, selected, last_entries, prev_entries, newPRs, highlight, highlight_per,
+def generate_report(user_data: list, exercises: list, selected: str, last_entries, prev_entries, newPRs, highlight, highlight_per,
                     heaviest, date_last, date_format, narrator):
     import random
 
@@ -541,7 +539,7 @@ def generate_recommendation(max_rep_range: int, min_rep_range: int, last_weight:
     else:
         return last_weight, last_reps + 1
 
-def generate_weight_breakdown(weight, base):
+def generate_weight_breakdown(weight: float, base: float) -> str:
     if base == 0:
         return f"{weight / 2} lbs on each side."
     elif (weight - base) == 0:
@@ -577,7 +575,7 @@ def generate_weight_breakdown(weight, base):
 
         return f"{base} lb bar + " + "".join(acc)
 
-def generate_code(id):
+def generate_code(id: int) -> str:
     suffix1 = "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(3))
     suffix2 = "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(3))
     return f"{id:x}-{suffix1}-{suffix2}"
@@ -698,27 +696,7 @@ def settings():
         if not improvement_coef:
             error_message = "Missing value for improvement coefficient."
         else:
-            updateUser(session["user_id"], {
-                "narrator": narrator,
-                "quick_indexing": quick_indexing,
-                "quick_resume": quick_resume,
-                "date_format": date_format,
-                "show_rep": show_rep,
-                "show_last": show_last,
-                "show_last_breakdown": show_last_breakdown,
-                "show_rec": show_rec,
-                "show_rec_breakdown": show_rec_breakdown,
-                "show_streak": show_streak,
-                "show_streak_weight":show_streak_weight,
-                "weight_autofill": int(weight_autofill),
-                "reps_autofill": int(reps_autofill),
-                "weight_autofill_absent": int(weight_autofill_absent),
-                "reps_autofill_absent": int(reps_autofill_absent),
-                "improvement_coef": float(improvement_coef),
-                "log_all_preference":int(log_all_preference)
-            })
-
-            session["settings"] = {
+            updated_user = {
                 "narrator": narrator,
                 "quick_indexing": quick_indexing,
                 "quick_resume": quick_resume,
@@ -737,6 +715,9 @@ def settings():
                 "improvement_coef": float(improvement_coef),
                 "log_all_preference":int(log_all_preference)
             }
+
+            updateUser(session["user_id"], updated_user)
+            session["settings"] = updated_user
 
             return redirect(url_for("settings", success=1))
 
@@ -832,17 +813,11 @@ def home():
     user_data = getUserLogs(session["user_id"])
     prog_data = getAllPrograms()
     my_programs = [row["program_name"] for row in prog_data if (str(row["user_id"]) == str(session["user_id"])) and (row["active"] == 1)]
-    # my_programs.sort(key=lambda row: row["exercise_order"])
-    # num_prog = len(my_programs)
     timezone = pytz.timezone("America/Chicago")
     now = datetime.now(timezone)
     today = now.strftime("%Y-%m-%d")
 
-    # print(my_programs)
-    # my_programs = my_programs.reverse()
-
     log_cap_warning = len(user_data) >= 1000
-    #print(f"Total logs fetched: {len(getAllLogs())}, User logs: {len(user_data)}")
     forced_home = request.args.get("home") == "1"
 
     narrator = session.get("settings", {}).get("narrator", "default")
@@ -887,12 +862,6 @@ def home():
     # Never-logged programs first, then oldest -> newest
     last_entered.sort(key=lambda x: (x["date"] is not None, x["date"] or ""))
 
-    # print("this is to test")
-    # for i in last_entered:
-    #     print(i)
-
-    # print(f" final list {last_entered}")
-
     return render_template("home.html",
                            username=session["username"],
                            user_ex=user_ex,
@@ -919,7 +888,7 @@ class WorkoutAnalysis:
     prev_entries: dict
     log_all_toggle: dict
 
-def parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, imprv_coef=0.25):
+def parse_logs(user_data: list, exercises: list, selected: str, today: str, log_all_preference: int, date_format: int, imprv_coef=0.25):
     rep_ranges = {}
     last_entries = {}
     last_entries_breakdown = {}
@@ -990,8 +959,6 @@ def parse_logs(user_data, exercises, selected, today, log_all_preference, date_f
                     streaks_weight[
                         key] = f"Weight Streak: {last_entries[key]['weight']} lbs for {occur_weight} {'sessions' if occur_weight != 1 else 'session'}."
 
-                # imprv_coef = session.get('settings', {}).get('improvement_coef', 0.25)
-
                 if maxRepRange[s - 1] == 0:
                     recommendations[key] = None
                     recommendations_breakdown[key] = None
@@ -1048,7 +1015,6 @@ def run():
         key=lambda x: int(x["id"])
     )
     my_programs = [row["program_name"] for row in user_programs]
-    # print(program_data)
 
     user_data = getUserLogs(user_id)
     log_cap_warning = len(user_data) >= 1000
@@ -1062,15 +1028,15 @@ def run():
                                today=today
                                )
 
-    selected = request.args.get("program_name") or request.form.get("selected_program")
-    if not selected or selected not in my_programs:
+    program_name = request.args.get("program_name") or request.form.get("selected_program")
+    if not program_name or program_name not in my_programs:
         last_program = user_data[-1]["program_name"] if user_data else None
-        selected = last_program if last_program in my_programs else my_programs[0]
+        program_name = last_program if last_program in my_programs else my_programs[0]
 
-    selected_prog = [row for row in user_programs if row["program_name"] == selected][0]
+    selected_prog = [row for row in user_programs if row["program_name"] == program_name][0]
 
     exercises = sorted(
-        [row for row in user_ex if row["program_name"] == selected],
+        [row for row in user_ex if row["program_name"] == program_name],
         key=lambda x: int(x["exercise_order"])
     )
 
@@ -1080,7 +1046,7 @@ def run():
                                exercises=[],
                                user_data=[],
                                ex_index=-1,
-                               selected=None,
+                               program_name=None,
                                today=""
                                )
     success_message = None
@@ -1088,7 +1054,7 @@ def run():
     ex_index = request.args.get("ex_index", type=int)
 
     if ex_index is None:
-        programLogs = [row for row in user_data if row["program_name"] == selected]
+        programLogs = [row for row in user_data if row["program_name"] == program_name]
         last = programLogs[-1] if programLogs else None
 
         if last and (today == last["date"]):
@@ -1115,7 +1081,7 @@ def run():
         reps = (request.form.get(f"reps_{set_num}") or "").replace(" ", "")
         exercise_name = request.form.get(f"exercise_name")
         notes = request.form.get(f"notes_{set_num}", "")
-        selected = request.form.get("selected_program")
+        program_name = request.form.get("selected_program")
 
         match = next((e for e in exercises if e["exercise_name"] == exercise_name), None)
 
@@ -1137,12 +1103,12 @@ def run():
             else:
                 one_rm = weight * reps
 
-            diff = get_diff(user_data, selected, exercise_name, set_num, one_rm)
-            diff_weight = get_diff(user_data, selected, exercise_name, set_num, weight, 1)
+            diff = get_diff(user_data, program_name, exercise_name, set_num, one_rm)
+            diff_weight = get_diff(user_data, program_name, exercise_name, set_num, weight, 1)
 
-            appendLog({
+            new_log = {
                 "user_id": user_id,
-                "program_name": selected,
+                "program_name": program_name,
                 "status": 1,
                 "date": display_to_iso(workout_date, date_format),
                 "exercise_name": exercise_name,
@@ -1153,11 +1119,13 @@ def run():
                 "diff": diff,
                 "notes": notes,
                 "diff_weight": diff_weight
-            })
+            }
 
-            user_data = getUserLogs(user_id)
+            appendLog(new_log)
+            user_data.append(new_log)
 
-            narrator = session.get("settings", {}).get("narrator", "default")
+            narrator = user_settings["narrator"]
+
             if narrator == "mommy":
                 success_message = f"Good job sweetie! Set {set_num} logged — Effort Metric: {one_rm} | Diff: {diff} — Weight: {weight} | Diff: {diff_weight}"
             elif narrator == "hard":
@@ -1183,9 +1151,10 @@ def run():
                         ex_index = current_index
                 else:
                     ex_index = 0
+
     elif request.method == "POST" and request.form.get("action") == "log_all_sets":
         exercise_name = request.form.get("exercise_name")
-        selected = request.form.get("selected_program")
+        program_name = request.form.get("selected_program")
         exercise = next((i for i in exercises if i["exercise_name"] == exercise_name), None)
         lastSet = False
 
@@ -1230,13 +1199,13 @@ def run():
                     else:
                         one_rm = weight * reps
 
-                    diff = get_diff(user_data, selected, exercise_name, i + 1, one_rm)
-                    diff_weight = get_diff(user_data, selected, exercise_name, i + 1, weight, 1)
+                    diff = get_diff(user_data, program_name, exercise_name, i + 1, one_rm)
+                    diff_weight = get_diff(user_data, program_name, exercise_name, i + 1, weight, 1)
 
 
                     appendLog({
                         "user_id": user_id,
-                        "program_name": selected,
+                        "program_name": program_name,
                         "status": 1,
                         "date": display_to_iso(workout_date, date_format),
                         "exercise_name": exercise_name,
@@ -1260,7 +1229,7 @@ def run():
                     success_message = f"Successful mass log, {count} log added."
 
                 exercises = sorted(
-                    [row for row in user_ex if row["program_name"] == selected],
+                    [row for row in user_ex if row["program_name"] == program_name],
                     key=lambda x: int(x["exercise_order"])
                 )
 
@@ -1292,14 +1261,12 @@ def run():
     show_rec_bd = user_settings["show_rec_breakdown"]
     show_rec = user_settings["show_rec"]
 
-    print(f"rep {show_rep}, last {show_last}, streak {show_streak}, weight {show_streak_weight}, last bd {show_last_bd}, rec bd {show_rec_bd}, rec {show_rec}")
-
-    result = parse_logs(user_data, exercises, selected, today, log_all_preference, date_format, improvement_coef)
-
+    result = parse_logs(user_data, exercises, program_name, today, log_all_preference, date_format, improvement_coef)
     formated_date = iso_to_display(today, date_format)
-    response = make_response(render_template("run.html",
+
+    return render_template("run.html",
                                              my_programs=my_programs, # program data (data)
-                                             selected=selected, # selected exercise (string)
+                                             program_name=program_name, # selected exercise (string)
                                              exercises=exercises,# list of exercises (data)
                                              ex_index=ex_index, # what exercise the user is on
                                              today=formated_date, # date
@@ -1331,11 +1298,7 @@ def run():
                                              reps_autofill=user_settings["reps_autofill"],
                                              weight_autofill_absent=user_settings["weight_autofill_absent"],
                                              reps_autofill_absent=user_settings["reps_autofill_absent"]
-                                             ))
-    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
-    return response
+                                             )
 
 @app.route("/run/results")
 def run_results():
@@ -1467,17 +1430,6 @@ def run_results():
                            date_prev_visual=date_prev_visual,
                            message=None,
                            narrator=narrator)
-
-def get_open_order(prog_ex: list) -> int:
-    open_order = 1
-
-    for ex in prog_ex:
-        if ex["exercise_order"] == open_order:
-            open_order += 1
-        else:
-            break
-
-    return open_order
 
 @app.route("/manage", methods=["GET", "POST"])
 def manage():
@@ -1675,7 +1627,7 @@ def manage():
                 error_message = "Missing value for increment."
             elif not new_order:
                 error_message = "Missing value for order."
-            elif not check_ranges1(new_min, new_max):
+            elif not check_range_format(new_min, new_max):
                 error_message = "Invalid rep range format."
             else:
                 new_sets = int(new_sets)
@@ -1685,7 +1637,7 @@ def manage():
                 new_min = check_rep_range(new_min, new_sets)
                 new_max = check_rep_range(new_max, new_sets)
 
-                if not check_ranges2(new_min, new_max):
+                if not check_range_values(new_min, new_max):
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
                 else:
                     if new_order != open_order:
@@ -1779,7 +1731,7 @@ def manage():
                 error_message = "Missing value for increment."
             elif not upd_order:
                 error_message = "Missing value for order."
-            elif not check_ranges1(upd_min, upd_max):
+            elif not check_range_format(upd_min, upd_max):
                 error_message = "Invalid rep range format."
             else:
                 upd_sets = int(upd_sets)
@@ -1792,7 +1744,7 @@ def manage():
 
                 selected_exercise_data = next(row for row in selected_program_exercises if row["exercise_name"] == exercise_name)
 
-                if not check_ranges2(upd_min, upd_max):
+                if not check_range_values(upd_min, upd_max):
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
                 else:
                     for ex in selected_program_exercises:
