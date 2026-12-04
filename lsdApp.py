@@ -1457,7 +1457,7 @@ def manage():
     error_message = None
 
     if request.method == "POST":
-        selected_program_name = request.form.get("selected_program") or request.args.get("program_name")
+        selected_program_name = request.form.get("selected_program_name") or request.args.get("program_name")
     else:
         selected_program_name = request.args.get("program_name")
 
