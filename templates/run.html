@@ -48,7 +48,7 @@
                 <label class="form-label text-secondary">Select Program</label>
                 <select name="program_name" class="form-select" onchange="this.form.submit()">
                     {% for prog in my_programs %}
-                        <option value="{{ prog }}" {% if prog == program_name %}program_name{% endif %}>{{ prog }}</option>
+                        <option value="{{ prog }}" {% if prog == program_name %}selected{% endif %}>{{ prog }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -63,7 +63,7 @@
                 <label class="form-label text-secondary small">Jump to Exercise</label>
                 <select name="ex_index" class="form-select form-select-sm" onchange="this.form.submit()">
                     {% for i in range(exercises | length) %}
-                        <option value="{{ i }}" {% if i == ex_index %}program_name{% endif %}>
+                        <option value="{{ i }}" {% if i == ex_index %}selected{% endif %}>
                             {{ exercises[i].exercise_name }}
                         </option>
                     {% endfor %}
