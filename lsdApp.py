@@ -1485,40 +1485,41 @@ def manage():
         return redirect(url_for("login"))
 
     ex_data = getAllExercises()
-    user_ex = sorted(
+    user_ex = sorted( # list of all exercise rows
         [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])],
         key=lambda x: int(x["exercise_order"])
     )
 
     program_data = getAllPrograms()
-    user_programs = sorted(
+    user_programs = sorted( # list of rows of data of all programs
         [row for row in program_data if str(row["user_id"]) == str(session["user_id"])],
         key=lambda x: int(x["id"])
     )
-    my_programs = [row["program_name"] for row in user_programs]
+    my_programs = [row["program_name"] for row in user_programs] # list of names (strings)
 
-    user_data = getUserLogs(session["user_id"])
-    log_cap_warning = len(user_data) >= 1000
+    user_logs = getUserLogs(session["user_id"])
+    log_cap_warning = len(user_logs) >= 1000
 
     max_exercises = 25
     success_message = None
     error_message = None
 
     if request.method == "POST":
-        selected_edit = request.form.get("selected_program") or request.args.get("program_name")
+        selected_program_name = request.form.get("selected_program") or request.args.get("program_name")
     else:
-        selected_edit = request.args.get("program_name")
+        selected_program_name = request.args.get("program_name")
 
-    if not selected_edit or selected_edit not in my_programs:
-        selected_edit = my_programs[0] if my_programs else None
+    if not selected_program_name or selected_program_name not in my_programs:
+        selected_program_name = my_programs[0] if my_programs else None
 
     if user_programs:
-        selected_prog = [row for row in user_programs if row["program_name"] == selected_edit][0]
-        show_link = int(selected_prog["show_links"])
-        active = int(selected_prog["active"])
-        code = selected_prog["code"]
-        prog_notes = selected_prog["notes"]
+        selected_program_data = [row for row in user_programs if row["program_name"] == selected_program_name][0]
+        show_link = int(selected_program_data["show_links"])
+        active = int(selected_program_data["active"])
+        code = selected_program_data["code"]
+        prog_notes = selected_program_data["notes"]
     else:
+        selected_program_data = None
         show_link = 1
         active = 1
         code = None
@@ -1526,13 +1527,13 @@ def manage():
 
     action = request.form.get("action")
 
-    edit_exercises = sorted(
-        [row for row in user_ex if row["program_name"] == selected_edit],
+    selected_program_exercises = sorted( # list of only the exercises of selected program
+        [row for row in user_ex if row["program_name"] == selected_program_name],
         key=lambda x: int(x["exercise_order"])
     )
 
-    open_order = get_open_order(edit_exercises)
-    max_order = len(user_ex) + 1 
+    open_order = get_open_order(selected_program_exercises)
+    max_order = len(user_ex) + 1
 
     if request.method == "POST":
         if action == "create_program":
@@ -1547,7 +1548,7 @@ def manage():
             else:
                 id = get_open_id(program_data)
                 code = generate_code(id)
-                appendProgram({
+                new_program = {
                     "id": id,
                     "user_id": int(session["user_id"]),
                     "program_name": new_program_name,
@@ -1556,35 +1557,42 @@ def manage():
                     "show_links": 0,
                     "repeats": 0,
                     "code": code
-                })
+                }
+                appendProgram(new_program)
+                selected_program_data.append(new_program)
                 my_programs.append(new_program_name)
-                selected_edit = new_program_name
+                selected_program_name = new_program_name
                 success_message = f"Program '{new_program_name}' created! Now add exercises to it."
 
         elif action == "delete_program":
             rows_to_delete = [row for row in user_ex
                               if str(row["user_id"]) == str(session["user_id"])
-                              and row["program_name"] == selected_edit]
+                              and row["program_name"] == selected_program_name]
             for row in rows_to_delete:
                 deleteExercise(row["id"])
 
-            program_row = next((row for row in user_programs if row["program_name"] == selected_edit), None)
-            if program_row:
-                deleteProgram(program_row["id"])
+            if selected_program_data:
+                deleteProgram(selected_program_data["id"])
 
-            logs_to_update = [row for row in user_data
-                              if row["program_name"] == selected_edit]
-            for row in logs_to_update:
+            logs_to_update = [row for row in user_logs
+                              if row["program_name"] == selected_program_name]
+            for row in logs_to_update: # set logs to inactive
                 updateLog(row["id"], {"status": 0})
 
-            success_message = f"Deleted program '{selected_edit}'!"
-            my_programs = [p for p in my_programs if p != selected_edit]
-            selected_edit = my_programs[0] if my_programs else None
-            prog_ex = getAllExercises()
-            user_ex = [row for row in prog_ex if str(row["user_id"]) == str(session["user_id"])]
+            success_message = f"Deleted program '{selected_program_name}'!"
+            my_programs = [p for p in my_programs if p != selected_program_name] # remove the program name from the list of names
+            selected_program_name = my_programs[0] if my_programs else None
 
-        elif action == "edit_program":
-            my_programs = [p for p in my_programs if p != selected_edit]
+            ex_data = getAllExercises() # update exercises
+            user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
+
+            selected_program_exercises = sorted(
+                [row for row in user_ex if row["program_name"] == selected_program_name],
+                key=lambda x: int(x["exercise_order"])
+            ) if selected_program_name else []
+
+        elif action == "save_program":
+            my_programs = [p for p in my_programs if p != selected_program_name] # remove current program
             new_name = request.form.get("new_program_name", "").strip()
             notes = request.form.get("new_program_notes", "").strip()
             active = 1 if request.form.get("new_program_active") == "1" else 0
@@ -1599,37 +1607,46 @@ def manage():
             elif new_name in my_programs:
                 error_message = "A program with that name already exists."
             else:
-                program_row = next((row for row in user_programs if row["program_name"] == selected_edit), None)
-
-                if program_row:
-                    updateProgram(program_row["id"], {
+                if selected_program_data:
+                    updateProgram(selected_program_data["id"], {
                         "program_name": new_name,
                         "notes": notes,
                         "active": active,
                         "show_links": show_links
                     })
-                exercises_to_update = [row for row in user_ex if row["program_name"] == selected_edit]
+
+                exercises_to_update = [row for row in user_ex if row["program_name"] == selected_program_name]
 
                 for row in exercises_to_update:
                     updateExercise(row["id"], {"program_name": new_name})
 
-                renameLogsProgram(session["user_id"], selected_edit, new_name)
+                renameLogsProgram(session["user_id"], selected_program_name, new_name)
                 my_programs.append(new_name)
-                selected_edit = new_name
+                selected_program_name = new_name
                 success_message = f"Updated '{new_name}'"
+
                 ex_data = getAllExercises()
-                user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
+                user_ex = sorted(  # list of all exercise rows
+                    [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])],
+                    key=lambda x: int(x["exercise_order"])
+                )
+
                 program_data = getAllPrograms()
-                user_programs = sorted(
+                user_programs = sorted(  # list of rows of data of all programs
                     [row for row in program_data if str(row["user_id"]) == str(session["user_id"])],
                     key=lambda x: int(x["id"])
                 )
-                selected_prog = [row for row in user_programs if row["program_name"] == selected_edit][0]
+                selected_program_data = [row for row in user_programs if row["program_name"] == selected_program_name][0]
 
-                show_link = int(selected_prog["show_links"])
-                active = int(selected_prog["active"])
+                selected_program_exercises = sorted(  # list of only the exercises of selected program
+                    [row for row in user_ex if row["program_name"] == selected_program_name],
+                    key=lambda x: int(x["exercise_order"])
+                )
 
-        elif action == "add_exercise":
+                show_link = int(selected_program_data["show_links"])
+                active = int(selected_program_data["active"])
+
+        elif action == "create_exercise":
             new_exercise = request.form.get("new_exercise", "Exercise")
             new_sets = request.form.get("new_sets", 1).replace(" ", "")
             new_inc = request.form.get("new_inc", 5.0).replace(" ", "")
@@ -1665,8 +1682,6 @@ def manage():
                 new_inc = float(new_inc)
                 new_base = float(new_base)
                 new_order = int(new_order)
-                print(f"open order is {open_order}")
-
                 new_min = check_rep_range(new_min, new_sets)
                 new_max = check_rep_range(new_max, new_sets)
 
@@ -1674,15 +1689,15 @@ def manage():
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
                 else:
                     if new_order != open_order:
-                        for ex in edit_exercises:
+                        for ex in selected_program_exercises:
                             if int(ex["exercise_order"]) >= new_order:
-                                # next_order = max(int(e["exercise_order"]) for e in edit_exercises) + 1
+                                # next_order = max(int(e["exercise_order"]) for e in selected_program_exercises) + 1
                                 updateExercise(ex["id"], {"exercise_order": ex["exercise_order"] + 1})
                         open_order += 1
 
-                    appendExercise({
+                    new_exercise_data = {
                         "user_id": int(session["user_id"]),
-                        "program_name": selected_edit,
+                        "program_name": selected_program_name,
                         "exercise_name": new_exercise,
                         "num_sets": new_sets,
                         "increment": new_inc,
@@ -1694,42 +1709,29 @@ def manage():
                         "unit": new_unit,
                         "one_rm_formula": new_formula,
                         "link": new_link
-                    })
+                    }
 
-                    logs_to_update = [row for row in user_data
-                                      if row["program_name"] == selected_edit
-                                      and row["exercise_name"] == new_exercise
-                                      and int(row["status"]) == 0]
-                    for row in logs_to_update:
-                        updateLog(row["id"], {"status": 1})
-
-                    success_message = f"Added {new_exercise} to {selected_edit}!"
-                    ex_data = getAllExercises()
-                    user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
-
-                    edit_exercises = sorted(
-                        [row for row in user_ex if row["program_name"] == selected_edit],
-                        key=lambda x: int(x["exercise_order"])
-                    )
-
+                    appendExercise(new_exercise_data)
+                    selected_program_exercises.append(new_exercise_data)
+                    success_message = f"Added {new_exercise} to {selected_program_name}!"
                     max_order += 1
 
         elif action == "delete_exercise":
             exercise_name = request.form.get("exercise_name")
-            deleted_order = next((int(row["exercise_order"]) for row in edit_exercises
+            deleted_order = next((int(row["exercise_order"]) for row in selected_program_exercises
                                   if row["exercise_name"] == exercise_name), None)
 
-            for row in edit_exercises:
+            for row in selected_program_exercises:
                 if row["exercise_name"] == exercise_name:
                     deleteExercise(row["id"])
 
             if deleted_order is not None:
-                for row in edit_exercises:
+                for row in selected_program_exercises:
                     if int(row["exercise_order"]) > deleted_order:
                         updateExercise(row["id"], {"exercise_order": int(row["exercise_order"]) - 1})
 
-            logs_to_update = [row for row in user_data
-                              if row["program_name"] == selected_edit
+            logs_to_update = [row for row in user_logs
+                              if row["program_name"] == selected_program_name
                               and row["exercise_name"] == exercise_name]
             for row in logs_to_update:
                 updateLog(row["id"], {"status": 0})
@@ -1737,6 +1739,12 @@ def manage():
             success_message = f"Deleted {exercise_name}!"
             ex_data = getAllExercises()
             user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
+
+            selected_program_exercises = sorted(  # list of only the exercises of selected program
+                [row for row in user_ex if row["program_name"] == selected_program_name],
+                key=lambda x: int(x["exercise_order"])
+            )
+
             open_order -= 1
             max_order -= 1
 
@@ -1753,7 +1761,7 @@ def manage():
             upd_unit = request.form.get("upd_unit")
             upd_formula = request.form.get("upd_formula")
             upd_link = request.form.get("upd_link", "")
-            edit_exercises = [row for row in user_ex if row["program_name"] == selected_edit]
+            selected_program_exercises = [row for row in user_ex if row["program_name"] == selected_program_name]
 
             if not check_text(upd_name):
                 error_message = "Invalid character(s) in exercise name input."
@@ -1782,22 +1790,21 @@ def manage():
                 upd_min = check_rep_range(upd_min, upd_sets)
                 upd_max = check_rep_range(upd_max, upd_sets)
 
+                selected_exercise_data = next(row for row in selected_program_exercises if row["exercise_name"] == exercise_name)
+
                 if not check_ranges2(upd_min, upd_max):
                     error_message = "Each set needs to have the max range to be more than or equal to the min range."
                 else:
-
-                    orig_order = next(e["exercise_order"] for e in edit_exercises if e["exercise_name"] == exercise_name)
-                    for ex in edit_exercises:
+                    for ex in selected_program_exercises:
                         if ex["exercise_name"] == exercise_name:
                             continue
-                        elif (int(ex["exercise_order"]) <= upd_order) and (int(ex["exercise_order"]) > orig_order):
+                        elif (int(ex["exercise_order"]) <= upd_order) and (int(ex["exercise_order"]) > selected_exercise_data["exercise_order"]):
                             updateExercise(ex["id"], {"exercise_order": ex["exercise_order"] - 1})
-                        elif (int(ex["exercise_order"]) >= upd_order) and (int(ex["exercise_order"]) < orig_order):
+                        elif (int(ex["exercise_order"]) >= upd_order) and (int(ex["exercise_order"]) < selected_exercise_data["exercise_order"]):
                             updateExercise(ex["id"], {"exercise_order": ex["exercise_order"] + 1})
 
-                    target = next((row for row in edit_exercises if row["exercise_name"] == exercise_name), None)
-                    if target:
-                        updateExercise(target["id"], {
+                    if selected_exercise_data:
+                        updateExercise(selected_exercise_data["id"], {
                             "exercise_name": upd_name,
                             "num_sets": upd_sets,
                             "increment": upd_inc,
@@ -1812,14 +1819,14 @@ def manage():
                         })
 
                     if upd_name != exercise_name:
-                        logs_to_update = [row for row in user_data
-                                          if row["program_name"] == selected_edit
+                        logs_to_update = [row for row in user_logs
+                                          if row["program_name"] == selected_program_name
                                           and row["exercise_name"] == exercise_name]
                         for row in logs_to_update:
                             updateLog(row["id"], {"exercise_name": upd_name})
 
-                        logs_to_update = [row for row in user_data
-                                          if row["program_name"] == selected_edit
+                        logs_to_update = [row for row in user_logs
+                                          if row["program_name"] == selected_program_name
                                           and row["exercise_name"] == upd_name
                                           and int(row["status"]) == 0]
                         for row in logs_to_update:
@@ -1829,20 +1836,14 @@ def manage():
                     ex_data = getAllExercises()
                     user_ex = [row for row in ex_data if str(row["user_id"]) == str(session["user_id"])]
 
-    edit_exercises = sorted(
-        [row for row in user_ex if row["program_name"] == selected_edit],
-        key=lambda x: int(x["exercise_order"])
-    ) if selected_edit else []
-
-    print(f"fewoinfeoewifn {edit_exercises}")
-
-    print(f"open_orders is {open_order}")
-    print(f"max orders is {max_order}")
+                    selected_program_exercises = sorted(  # list of only the exercises of selected program
+                        [row for row in user_ex if row["program_name"] == selected_program_name],
+                        key=lambda x: int(x["exercise_order"])
+                    )
 
     return render_template("manage.html",
                            my_programs=my_programs,
-                           selected_edit=selected_edit,
-                           edit_exercises=edit_exercises,
+                           selected_program_exercises=selected_program_exercises,
                            open_order=open_order,
                            max_order=max_order,
                            show_link=show_link,
