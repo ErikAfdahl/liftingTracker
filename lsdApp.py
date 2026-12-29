@@ -1485,7 +1485,7 @@ def manage():
     )
 
     open_order = get_open_order(selected_program_exercises)
-    max_order = len(user_ex) + 1
+    max_order = len(selected_program_exercises) + 1
 
     if request.method == "POST":
         if action == "create_program":
